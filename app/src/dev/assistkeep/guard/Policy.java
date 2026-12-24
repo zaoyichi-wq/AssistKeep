@@ -1,0 +1,44 @@
+package dev.assistkeep.guard;
+
+import java.util.Objects;
+
+/** Pure rules. Neither the last package nor a provider allowlist is used as a default. */
+final class Policy {
+    static final String YO = "com.hihonor.magicvoice";
+    static final String BIND = "android.permission.BIND_VOICE_INTERACTION";
+    enum State { OK, REPAIR, ADB, SELECT, UNSUPPORTED, UNKNOWN, PERMISSION, CHECK }
+
+    static final class Snapshot {
+        boolean supported, systemYoyo, disabled, verified, writable, unknown;
+        String key, power, voice, target, selectedPackage, label;
+        State state() {
+            if (unknown) return State.UNKNOWN;
+            if (!supported || !systemYoyo) return State.UNSUPPORTED;
+            if (!disabled) return State.ADB;
+            if (!verified || target == null || !validTarget(target,selectedPackage)) return State.SELECT;
+            if (!one(key,"power","none") || !one(power,"4","5")) return State.CHECK;
+            if ("none".equals(key) && "5".equals(power) && target.equals(voice)) return State.OK;
+            return writable ? State.REPAIR : State.PERMISSION;
+        }
+        boolean samePlan(Snapshot other) {
+            return state() == State.REPAIR && other.state() == State.REPAIR
+                && Objects.equals(target,other.target) && Objects.equals(key,other.key)
+                && Objects.equals(power,other.power) && Objects.equals(voice,other.voice);
+        }
+    }
+    static boolean validTarget(String name,String pkg) {
+        return pkg!=null && !pkg.isEmpty() && !YO.equals(pkg) && name!=null
+            && name.startsWith(pkg+"/") && name.length()>pkg.length()+1 && name.lastIndexOf('/')==pkg.length();
+    }
+    static boolean compatible(String target, String pkg, String component, boolean enabled,
+                              boolean exported, String permission, boolean metadata) {
+        return validTarget(target,pkg) && target.equals(component) && enabled && exported
+            && BIND.equals(permission) && metadata;
+    }
+    static boolean supports(String manufacturer,String model,int sdk,boolean primary) {
+        return primary && "HONOR".equalsIgnoreCase(manufacturer) && "BKQ-AN10".equals(model) && sdk==37;
+    }
+    private static boolean one(String v,String a,String b) {
+        return v==null || a.equals(v) || b.equals(v);
+    }
+}

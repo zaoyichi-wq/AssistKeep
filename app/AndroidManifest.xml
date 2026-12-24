@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.assistkeep.guard" android:versionCode="10000" android:versionName="1.0.0">
+  <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+  <queries>
+    <package android:name="com.hihonor.magicvoice"/>
+    <intent>
+      <action android:name="android.service.voice.VoiceInteractionService"/>
+    </intent>
+  </queries>
+  <application android:allowBackup="false" android:usesCleartextTraffic="false"
+      android:label="@string/app" android:icon="@drawable/logo" android:theme="@style/AppTheme">
+    <activity android:name=".StatusActivity" android:exported="true"
+        android:launchMode="singleTop">
+      <intent-filter>
+        <action android:name="android.intent.action.APPLICATION_PREFERENCES"/>
+        <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </activity>
+    <receiver android:name=".CheckReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+      </intent-filter>
+    </receiver>
+    <service android:name=".AssistTile" android:exported="true"
+        android:label="@string/app" android:icon="@drawable/tile"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE"/>
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

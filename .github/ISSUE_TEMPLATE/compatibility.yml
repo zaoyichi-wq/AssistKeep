@@ -1,0 +1,33 @@
+name: 兼容性反馈
+description: 提交脱敏后的机型、系统与长按行为
+title: "[兼容性] "
+body:
+  - type: markdown
+    attributes:
+      value: 请勿上传序列号、IP、完整日志、个人截图或配对码。安全问题请查看 SECURITY.md。
+  - type: input
+    id: device
+    attributes:
+      label: 机型、地区、MagicOS 与 Android API
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AssistKeep 版本和助理应用版本
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 复现步骤、期望结果与实际结果
+      description: 简述 YOYO 是否停用、默认角色和实际绑定是否一致，是否发生在息屏、重启或升级后。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私检查
+      options:
+        - label: 已清除所有设备标识和敏感信息。
+          required: true
