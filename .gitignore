@@ -1,4 +1,7 @@
 /build/
+/platform-tools/
+/AssistKeep-v*-source.zip
+/SHA256SUMS
 /local.properties
 *.apk
 *.aab

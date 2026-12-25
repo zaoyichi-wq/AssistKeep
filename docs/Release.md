@@ -2,7 +2,17 @@
 
 源代码、签名 APK 和签名私钥分开管理。GitHub 仓库只存项目源文件，Release 附件存已签名的 APK、源码归档与散列清单。私钥和口令只留在受控的本地存储，另做加密备份。
 
-## 1. 检查环境
+## 我只想确认下载的文件
+
+把 `SHA256SUMS`、电脑工具 ZIP 和手机 APK 放在同一个目录。在该目录打开终端。
+
+- macOS 用 `shasum -a 256 -c SHA256SUMS`。
+- Linux 用 `sha256sum -c SHA256SUMS`。
+- Windows PowerShell 用 `Get-FileHash -Algorithm SHA256 -Path *.apk,*.zip`，对照 `SHA256SUMS` 内同名文件的值，大小写不影响比较。
+
+如果只下载了其中一个附件，只核对相应的那一行。值不匹配就不要安装，回到[项目发布页](https://github.com/zaoyichi-wq/AssistKeep/releases)重新下载。
+
+## 1. 准备构建环境
 
 在项目根目录执行。需要 Bash、Python 3.9+、JDK 17、Android SDK Platform 36 与 Build-Tools 36.0.0。可使用 Android Studio 的 SDK Manager 安装。
 
@@ -50,6 +60,7 @@ python3 tools/archive.py --apk build/AssistKeep.apk --out build/release
 1. 检查 MIT 授权和署名、仓库名称、提交邮箱及可见性，确认只包含项目文件。
 2. 在仓库 Security 页面开启私密漏洞报告。仓库主页摘要可使用「检查长按电源键是否跟随 Android 默认助理。支持荣耀 Magic8 Pro，提供小米、OPPO、vivo 实验性诊断和可回滚试用」。
 3. 提交源代码，经本人确认后将目标提交推送到选定的 GitHub 仓库。建议先使用私有仓库复核。
-4. 在同一提交上创建版本标签和 Release 草稿。参考 [v1.1.0 发布说明](ReleaseNotes.md)，附带已验证的 APK、源码包和 SHA256SUMS。确认后再发布。
+4. 在同一提交上创建版本标签和 Release 草稿。参考[发布说明](ReleaseNotes.md)，附带已验证的 APK、源码包和 SHA256SUMS。确认后再发布。
+5. 确认首页配图正常，下载链接可用，重新下载的文件和本地校验值相同。
 
 工具没有内置推送、上传、自动发布或读取 GitHub 令牌的步骤。

@@ -94,6 +94,16 @@ class BrandTests(unittest.TestCase):
         p.info=replace(p.info,model="PJZ110")
         with self.assertRaises(Stop): p.trial(self.path)
 
+    def test_plain_language_check_keeps_machine_report_stable(self):
+        p=Android("Xiaomi","4")
+        p.shortcut="launch_google_search"
+        with patch("builtins.print") as output:
+            self.assertFalse(p.report())
+            output.assert_any_call("系统长按策略　语音入口")
+            output.assert_any_call("厂商快捷动作　Google 搜索")
+        self.assertEqual(p.probe().summary()["shortcut"],"google-search")
+        self.assertEqual(p.writes,[])
+
     def test_service_changes_and_missing_choice(self):
         p=Android("vivo")
         for role,selected,voice,ok in ((TWO,B,A,False),(TWO,B,B,True),("", "",B,False),

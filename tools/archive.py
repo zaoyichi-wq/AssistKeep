@@ -16,8 +16,9 @@ FILES="""
 .editorconfig .gitignore .github/ISSUE_TEMPLATE/compatibility.yml .github/PULL_REQUEST_TEMPLATE.md
 README.md LICENSE SECURITY.md CHANGELOG.md CONTRIBUTING.md
 docs/Compatibility.md docs/Brands.md docs/English.md docs/Recovery.md docs/Release.md docs/ReleaseNotes.md
+docs/Start.md docs/Panel.md docs/images/assistkeep.svg docs/images/choose.svg docs/images/panel.svg
 tools/archive.py tools/assistkeep.py tools/build.sh tools/test.sh
-tests/PolicyTest.java tests/test_bridge.py tests/test_receiver.py tests/test_brands.py
+tests/PolicyTest.java tests/test_bridge.py tests/test_receiver.py tests/test_brands.py tests/test_docs.py
 app/AndroidManifest.xml app/res/drawable/logo.xml app/res/drawable/tile.xml app/res/values/app.xml
 app/src/dev/assistkeep/guard/AssistTile.java app/src/dev/assistkeep/guard/CheckReceiver.java
 app/src/dev/assistkeep/guard/Guard.java app/src/dev/assistkeep/guard/Policy.java

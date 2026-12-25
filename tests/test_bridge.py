@@ -165,3 +165,18 @@ class BridgeTests(unittest.TestCase):
         self.p.vals[VOICE]=""
         self.assertTrue(self.p.repair())
         self.assertEqual(self.p.vals[VOICE],A)
+
+    def test_check_prints_original_settings_before_repair(self):
+        self.p.info=replace(NORMAL,enabled="0")
+        self.p.vals.update({KEY:"power",POWER:"null"})
+        with patch("builtins.print") as lines:
+            self.assertFalse(self.p.report())
+            lines.assert_any_call("原值　YOYO=0　专用入口=power　长按=null")
+        self.assertFalse(self.p.writes)
+
+    def test_check_does_not_suggest_repair_for_unknown_keys(self):
+        self.p.vals[POWER]="12"
+        with patch("builtins.print") as lines:
+            self.assertFalse(self.p.report())
+            lines.assert_any_call("未识别的按键设置，请保留原值。")
+        self.assertFalse(self.p.writes)

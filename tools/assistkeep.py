@@ -431,7 +431,12 @@ class Bridge:
             print(GUIDES[d.family])
             print("当前选择　"+(probe.choice.target or "未选兼容服务或无法核对角色"))
             print("实际服务与选择一致　"+("是" if probe.bound else "未确认"))
-            print("系统长按策略　"+probe.policy+" · 厂商快捷动作　"+probe.shortcut)
+            policy={"assistant":"默认助理","voice":"语音入口","menu":"电源菜单"}.get(probe.policy,"未确认")
+            print("系统长按策略　"+policy)
+            if d.family=="Xiaomi":
+                label={"vendor-assistant":"厂商助理","google-search":"Google 搜索","absent":"未设置",
+                       "other":"其他动作"}.get(probe.shortcut,"读取失败")
+                print("厂商快捷动作　"+label)
             print("仅诊断 · "+probe.advice())
             return probe.configured()
         if d.brand.upper()!="HONOR" or d.model!="BKQ-AN10" or d.user!="0":
@@ -449,16 +454,43 @@ class Bridge:
         print("长按电源键　"+("默认助理" if power else "其他策略或未知"))
         ok=(d.sdk=="37" and d.enabled=="3" and c.target and actual==c.voice==c.target
             and c.power=="5" and c.key=="none" and bound and power)
-        print("配置与系统绑定一致。" if ok else "请复查。不会自动选定其他助理。")
+        if ok:
+            print("配置与系统绑定一致。请息屏解锁后再试一次长按。")
+        else:
+            if d.sdk!="37":
+                print("Android 主版本已变化，暂停修复按键。")
+            elif not c.target:
+                print("请先在系统设置中选择支持语音交互的数字助理。")
+            elif not c.known_keys():
+                print("未识别的按键设置，请保留原值。")
+            else:
+                print("如需修复，请先记下以下原值，以便恢复。修复会停用 YOYO。")
+                print(f"原值　YOYO={d.enabled}　专用入口={c.key}　长按={c.power}")
         return bool(ok)
 
 
 def main():
-    p=argparse.ArgumentParser(description="检查长按电源键与系统数字助理的绑定 · 荣耀 / 小米 / OPPO / vivo")
+    p=argparse.ArgumentParser(description="AssistKeep · 查看长按电源键会唤起哪个助理",
+        formatter_class=argparse.RawDescriptionHelpFormatter,epilog="""首次连接
+  check           检查设置与实际绑定（默认，只读）
+  list            列出手机上注册的兼容语音服务
+  panel           打开已安装的手机检查面板
+
+支持的荣耀 Magic8 Pro
+  repair          停用 YOYO 并修复按键，需 --apply
+  disable-yoyo    只停用 YOYO，需 --apply
+
+小米、OPPO、vivo（实验功能）
+  report          生成可供反馈的分类报告
+  observe         观察两轮长按，需本人按键
+  verify-switch   跟随本人切换助理并切回，全程只读
+  try-power       试改全局长按，先读 docs/Brands.md
+  restore-power   用原备份恢复全局长按
+  试改和恢复均需 --apply --backup 文件路径""")
     p.add_argument("-s","--serial",help="设备标识，多个连接时必填")
     p.add_argument("--adb",default=os.environ.get("ADB","adb"))
     p.add_argument("--port",type=int,help="本机 ADB 服务端口")
-    p.add_argument("action",nargs="?",default="check",choices=("check","list","disable-yoyo","repair","panel",
+    p.add_argument("action",metavar="命令",nargs="?",default="check",choices=("check","list","disable-yoyo","repair","panel",
                    "report","observe","verify-switch","try-power","restore-power"))
     p.add_argument("--apply",action="store_true",help="明确允许写入。repair 与 disable-yoyo 仅适用于受支持的荣耀机型")
     p.add_argument("--backup",help="试用时新建的本地备份文件，恢复时使用同一文件")
@@ -501,6 +533,10 @@ if __name__=="__main__":
         sys.exit(main())
     except FileExistsError:
         sys.exit("备份路径已存在，请使用新文件名。")
+    except FileNotFoundError as e:
+        if e.filename and os.path.basename(e.filename).lower() in ("adb","adb.exe"):
+            sys.exit("找不到 adb。请按 docs/Start.md 设置 Android 平台工具，再重试。")
+        sys.exit("找不到文件，请核对 ADB 和备份路径。")
     except (KeyboardInterrupt,EOFError):
         sys.exit("交互已中止，请核对手机当前设置。")
     except (Stop,OSError,subprocess.TimeoutExpired) as e:

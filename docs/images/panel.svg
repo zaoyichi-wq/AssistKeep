@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="404" viewBox="0 0 960 404" role="img" aria-labelledby="title desc">
+  <title id="title">如何打开长按助理检查</title>
+  <desc id="desc">操作示意。在控制中心编辑快捷开关，添加长按助理检查。点击后能在荣耀手机上看到配置、YOYO 状态和默认数字助理。</desc>
+  <rect width="960" height="404" rx="26" fill="#EDF5F2"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',Arial,sans-serif" fill="#123934">
+    <g font-size="30" font-weight="bold">
+      <circle cx="56" cy="50" r="21" fill="#007062"/><text x="56" y="59" font-size="25" text-anchor="middle" fill="#fff">1</text>
+      <text x="94" y="61">添加快捷开关</text>
+      <circle cx="546" cy="50" r="21" fill="#007062"/><text x="546" y="59" font-size="25" text-anchor="middle" fill="#fff">2</text>
+      <text x="584" y="61">点开查看配置</text>
+    </g>
+    <g transform="translate(32 93)">
+      <rect width="402" height="276" rx="23" fill="#C6DCD5" y="5"/>
+      <rect width="402" height="276" rx="23" fill="#0C403E"/>
+      <text x="27" y="53" fill="white" font-size="28" font-weight="bold">控制中心</text>
+      <rect x="269" y="16" width="111" height="51" rx="26" fill="#254F48" stroke="#FFDF98" stroke-width="2"/>
+      <path d="M285 48l1-7 14-14 6 6-14 14z M296 31l6 6" stroke="#FFDF98" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+      <text x="315" y="50" fill="#FFDF98" font-size="24">编辑</text>
+      <g fill="#295956">
+        <rect x="20" y="86" width="175" height="65" rx="32.5"/>
+        <rect x="207" y="86" width="175" height="65" rx="32.5"/>
+      </g>
+      <g fill="none" stroke="#CDE7DD" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M89 112q18-17 36 0m-30 7q12-11 24 0m-18 7q6-6 12 0"/>
+        <path d="M281 107l25 23-12 9V98l12 9-25 23"/>
+      </g>
+      <circle cx="107" cy="132" r="2.5" fill="#CDE7DD"/>
+      <rect x="20" y="175" width="362" height="78" rx="39" fill="#ADF3CB"/>
+      <g transform="translate(38 191) scale(1.4)">
+        <path d="M11 9a8.8 8.8 0 1 0 10 0 M16 6v7 M12.7 17l2.3 2.3 4.9-4.9" stroke="#07564B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+      <text x="97" y="224" font-weight="bold" font-size="29" fill="#054D40">长按助理检查</text>
+      <g transform="translate(337 214)">
+        <circle r="21" fill="#00695B"/>
+        <path d="M-9 0h18M0-9V9" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>
+    <path d="M459 231h40m-14-15 15 15-15 15" stroke="#007062" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g transform="translate(526 93)">
+      <rect width="402" height="276" rx="23" fill="#C6DCD5" y="5"/>
+      <rect width="402" height="276" rx="23" fill="white"/>
+      <text x="25" y="51" font-size="28" font-weight="bold">长按电源键</text>
+      <rect x="18" y="76" width="366" height="63" rx="14" fill="#D9F6E8"/>
+      <circle cx="52" cy="108" r="16" fill="#007062"/>
+      <path d="M44 108l6 6 11-13" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="83" y="118" font-size="28" font-weight="bold" fill="#005D50">配置正常</text>
+      <g font-size="25">
+        <text x="28" y="186">YOYO 智能体</text><text x="374" y="186" text-anchor="end" fill="#00695B" font-weight="bold">已停用</text>
+        <path d="M28 207h346" stroke="#DBE5E2" stroke-width="2"/>
+        <text x="28" y="248">默认数字助理</text><text x="374" y="248" text-anchor="end" fill="#00695B" font-weight="bold" font-family="Arial,Helvetica,sans-serif">ChatGPT</text>
+      </g>
+    </g>
+  </g>
+</svg>

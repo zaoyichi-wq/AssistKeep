@@ -1,17 +1,15 @@
-# AssistKeep v1.1.0
+## 第一次用，先下载哪个？
 
-新增小米、OPPO、vivo 系列实验性检查。仍然跟随系统所选的兼容助理，不固定应用，不保存上一次的提供商。
+- **AssistKeep-v1.1.1-source.zip**　电脑工具和完整源码。解压后按[图文指南](https://github.com/zaoyichi-wq/AssistKeep#readme)连接手机，先检查再决定是否修复。
+- **AssistKeep-v1.1.1.apk**　可选的手机检查面板。安装后从控制中心添加「长按助理检查」。它没有桌面图标，单独安装不能停用 YOYO。
+- **SHA256SUMS**　用于核对上面两个文件是否完整。
 
-- 新增系列尚无实机验证。先在手机设置核对厂商快捷动作。APK 只读，电脑可检查实际绑定、观察两轮会话、引导手动切换并切回、生成脱敏报告。
-- 仅满足条件时才允许从电脑试改一项全局设置。需要确认备用关机入口并备份原值。若断线或强制退出，可能需要手动恢复。参阅仓库 docs/Brands.md。
-- 荣耀保留原有的 YOYO 停用、配置修复及异常通知。实机基线为国行 BKQ-AN10、MagicOS 11、Android 17 主用户，来自 1.0.0 阶段。本次完成离线回归及签名构建。
-- 手机端无桌面启动项，可以通过快捷设置磁贴或电脑工具打开。未增加权限。
-- 停用 YOYO 可能影响部分语音、翻译或 AI 键功能。普通 APK 无法独立重新停用其他应用，系统升级若恢复 YOYO 需用 ADB 处理。未执行完整 OTA 测试。
+## 支持哪些手机？
 
-## 下载与验证
+国行荣耀 Magic8 Pro（BKQ-AN10，MagicOS 11，Android 17）已在早期版本验证。修复会停用主用户的 YOYO，影响部分语音、AI 键和翻译功能。请先看[恢复方法](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.1.1/docs/Recovery.md)。
 
-- `AssistKeep-v1.1.0.apk` 为可选手机工具。请核对 SHA256SUMS 与签名证书指纹。
-- `AssistKeep-v1.1.0-source.zip` 为源码、ADB 工具、测试及文档。
-- `SHA256SUMS` 包含上述两个附件的 SHA-256。
+小米、Redmi、POCO、OPPO、vivo 和 iQOO 为[实验性支持](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.1.1/docs/Brands.md)。这些品牌尚未真机验证，手机面板只读。
 
-签名证书 SHA-256 为 `21abbdf009ca6f19a03e2f3ce6ef2f61a35b8f8380cfbe97d7cf9e9ffed8ecb7`。请阅读仓库 README 中的初始激活、可选授权与撤销步骤。
+本版增加图解、连接教程、中文检查提示和恢复原值说明。没有新增权限。系统升级后请重新检查，完整升级流程尚未实测。
+
+[签名证书与构建方法](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.1.1/docs/Release.md) · [English](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.1.1/docs/English.md)

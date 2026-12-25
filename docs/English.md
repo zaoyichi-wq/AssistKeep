@@ -1,66 +1,54 @@
 # AssistKeep
 
-[中文说明](../README.md) · [Security](../SECURITY.md) · [Release guide](Release.md)
+[中文图文指南](../README.md) · [Download the computer tool](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.1.1/AssistKeep-v1.1.1-source.zip) · [Optional Android app](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.1.1/AssistKeep-v1.1.1.apk)
 
-AssistKeep helps the power button follow the digital assistant you select in Android on a tested HONOR phone. The ADB companion can disable the preinstalled YOYO assistant for the primary user while keeping its data. It never writes the assistant role or chooses a provider for you. The optional Android app checks the configuration on boot, after its own update, and on demand.
+Already chose an assistant in Android, but holding the power button still brings up the factory assistant? AssistKeep can check which service Android is using. On a supported HONOR phone it can disable YOYO for the main user and restore the shortcut.
 
-**Verified baseline** — HONOR Magic8 Pro BKQ-AN10, MagicOS 11, Android 17 (API 37), user 0. This is a device-specific workaround with provider-independent selection. Other models and future firmware are unverified. Disabling YOYO can affect its voice features, AI button shortcuts and translation.
+**Start with the computer tool.** No root access is required. Installing the APK alone cannot disable YOYO. The app and command line display messages in Simplified Chinese.
 
-## Experimental support for Xiaomi, OPPO and vivo
+| Phone | What to expect |
+| --- | --- |
+| HONOR Magic8 Pro, Chinese BKQ-AN10, MagicOS 11, Android 17 | Tested on one phone with ChatGPT. The shortcut also worked after locking and unlocking. |
+| Xiaomi, Redmi, POCO, OPPO, vivo and iQOO | Experimental checks and a guarded trial on eligible devices. No hardware tests on these brands. |
+| Other devices | No repair support. |
 
-Version 1.1.0 includes Xiaomi, Redmi, POCO, OPPO, vivo and iQOO manufacturer profiles. We have **no hardware validation** on these phones. Huawei and other vendors are outside this scope. A vendor shortcut can override Android even when the selected assistant is bound. See [vendor evidence and limitations](Brands.md).
+## Start here
 
-Choose a digital assistant in Android settings. Look for a system assistant option under power button gestures. Authorize your own computer using ADB and use Python 3.9+ from the repository root. The optional APK provides read-only guidance on these devices. Skip all permission grants below.
+1. Choose a trusted digital assistant in Android settings. Test the power button, dismiss the assistant, lock and unlock, then try again after 15 seconds. If both attempts work, you're done.
+2. Install [Python 3.9 or later](https://www.python.org/downloads/) and [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools). Connect your own phone over [USB or wireless debugging](https://developer.android.com/tools/adb). Only authorize a computer you trust.
+3. Extract the computer tool. In the folder containing `README.md`, open a terminal and run the following. On Windows, replace `python3` with `py` if needed.
 
 ```sh
+adb devices
 python3 tools/assistkeep.py check
-python3 tools/assistkeep.py report
-python3 tools/assistkeep.py observe
-python3 tools/assistkeep.py verify-switch
 ```
 
-The report includes only categorical fields. Inspect it before sharing. Observe watches for two visible sessions, with a dismissal and a 15 second gap. Lock and unlock between attempts. A visible session cannot establish how it was triggered. Verify-switch repeats this test while you manually switch to a second provider and back. The tool leaves your choice as you set it.
+The check is read-only. Use `-s DEVICE` before the command if more than one device is connected. Exit code 0 means the configuration matches, 2 means review is needed and 1 indicates an error or interruption. The physical button can still be intercepted.
 
-On eligible API 33–37 devices only, `try-power --apply --backup ../assistkeep-power.json` offers an opt-in trial of the global power setting. It affects **all users**. No vendor package or private setting is changed. Use only on your own device if you have physically verified a separate way to open the power menu. Type `MENU` to proceed. Confirm both presses and the alternate menu before typing `KEEP`. Other inputs or failed checks trigger a rollback attempt.
+## HONOR Magic8 Pro only
 
-If disconnected or interrupted, reconnect to the same device and firmware and run `python3 tools/assistkeep.py restore-power --apply --backup ../assistkeep-power.json`. Keep the original backup private. Do not reuse it across updates. No automatic repair runs on these brands.
-
-## HONOR setup
-
-Authorize your own computer using [Android Platform-Tools](https://developer.android.com/tools/adb). Choose a trusted default digital assistant in Android settings. Save the initial settings described in [Recovery](Recovery.md). Python 3.9+ is sufficient for the desktop tool.
+If a repair is needed, save the original values shown by `check` and verify another way to open the power menu. The next command **disables YOYO first**, even if later steps fail. This can affect voice, AI button and translation features. The package and data stay installed. The power setting applies across users.
 
 ```sh
-python3 tools/assistkeep.py check
-python3 tools/assistkeep.py list
 python3 tools/assistkeep.py repair --apply
 ```
 
-Use `-s DEVICE` before the subcommand to select one transport. The check returns 0 for a matching configuration, 2 if review is needed, and 1 for a runtime error. Use `disable-yoyo --apply` to disable only YOYO. Repair also disables YOYO **before** checking the assistant. When no compatible service is selected, this leaves YOYO disabled and makes no further changes.
+Repeat the two physical tests. You can turn debugging off afterwards. Use Android settings to switch providers. AssistKeep never picks one for you. If you only want to disable YOYO, use `disable-yoyo --apply` instead of `repair --apply`.
 
-An eligible component must match the current selection and register as an enabled, exported VoiceInteractionService with the BIND_VOICE_INTERACTION permission. The desktop tool also checks the Android role and runtime binding. The app checks the component metadata. This verifies eligibility, not the authenticity of an app publisher. Install providers from sources you trust. Activity-only assistants and ambiguous selections are left alone.
+To restore YOYO, use `adb shell pm default-state --user 0 com.hihonor.magicvoice` if its original state was 0, or `adb shell pm enable --user 0 com.hihonor.magicvoice` if it was 1. For other settings, match each original value in the [recovery table](Recovery.md). Do not copy settings from another phone.
 
-## Optional Android app on HONOR
+## Other supported brands
 
-Build with JDK 17 and Android SDK 36. Use `./tools/test.sh` and `./tools/build.sh`. Without signing inputs, the build produces an unsigned APK. See [signing instructions](Release.md).
+Check the phone's own power button menu first. Use `observe` to watch for two assistant sessions, `verify-switch` to test a manual switch and return, or `report` to preview a limited diagnostic summary. The tool cannot tell which physical input triggered a session.
 
-```sh
-adb install -r --user 0 AssistKeep.apk
-adb shell pm grant --user 0 dev.assistkeep.guard android.permission.POST_NOTIFICATIONS
-python3 tools/assistkeep.py panel
-```
+Only consider `try-power --apply --backup ../assistkeep-power.json` when eligible and after physically confirming an alternate way to open the power menu. This changes one global setting for **all users**. Type `MENU` to start. Confirm both presses and the alternate menu before typing `KEEP`. Other responses and failed checks trigger a rollback attempt.
 
-Launch the panel once. Enable startup for this app in the phone's launch manager. There is no launcher entry. Use the optional Quick Settings tile, the panel command or a notification to open the status page. Android settings allow you to stop and remove the app. The interface and CLI output are in Simplified Chinese.
+If interrupted or disconnected, reconnect to the same phone and firmware and run `python3 tools/assistkeep.py restore-power --apply --backup ../assistkeep-power.json`. Keep the original backup private. Firmware may override the shortcut. There is no background repair on these brands.
 
-After source review, the owner may optionally grant the broad WRITE_SECURE_SETTINGS permission to repair the three settings described in [Security](../SECURITY.md).
+## Optional phone panel
 
-```sh
-adb shell pm grant --user 0 dev.assistkeep.guard android.permission.WRITE_SECURE_SETTINGS
-```
+Install the APK, edit Quick Settings and add the tile labelled **长按助理检查**. There is no launcher icon. You can also run `python3 tools/assistkeep.py panel`.
 
-Automatic setting repair is on by default when this permission is granted. Turn it off in the panel or revoke the permission with `pm revoke`. The APK has no internet permission. It does not run a polling service or require a permanent ADB connection.
+On supported HONOR phones, allow startup and notifications for checks after boot or an app update. The optional [settings permission](../SECURITY.md) enables limited automatic repair. It cannot disable a reactivated YOYO. No full system update has been tested. Uninstalling the panel leaves phone settings unchanged.
 
-**OTA limits** — A system update may restore YOYO, revoke permissions, change setting semantics, or suppress boot delivery. An ordinary APK cannot disable another application. If YOYO returns, recheck with ADB and explicitly reapply. New Android API levels require validation before writing assistant settings. No full OTA test has been performed.
-
-To remove the helper, use Android app settings. Removing it leaves YOYO and button settings unchanged. Follow [Recovery](Recovery.md) if you want to re-enable YOYO.
-
-Independent MIT-licensed project. No affiliation with device manufacturers or assistant providers.
+[Build from source](Release.md) · [Test coverage](Compatibility.md) · [License](../LICENSE)

@@ -121,7 +121,7 @@ public final class StatusActivity extends Activity {
         Policy.State state=s.state();
         boolean ok=state==Policy.State.OK;
         String unknown="未确认";
-        text(root,"ASSISTKEEP     /     1.1.0",12,GREEN,true,0).setLetterSpacing(.11f);
+        text(root,"ASSISTKEEP     /     1.1.1",12,GREEN,true,0).setLetterSpacing(.11f);
         text(root,"长按电源键",28,INK,true,7);
         LinearLayout summary=box(ok?0xffd9f3e8:0xffffeed5,18,18);
         text(summary,Guard.label(state),21,ok?GREEN:AMBER,true,0);
