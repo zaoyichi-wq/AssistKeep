@@ -18,6 +18,7 @@
 .env*
 *.log
 assistkeep-power*.json
+assistkeep-oppo*.json
 assistkeep-report*.json
 __pycache__/
 *.pyc

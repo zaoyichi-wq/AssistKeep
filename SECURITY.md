@@ -3,11 +3,12 @@
 ## 我需要给什么权限？
 
 - **只用电脑检查或修复**　只在自己的手机上允许可信电脑调试。用完可以关闭调试。全局电源键设置影响整台手机的用户。
-- **只看手机状态**　安装可选 APK 即可。小米、OPPO、vivo 系列只做检查，不用授予额外权限。
+- **只看手机状态**　安装 APK 即可，不用授予额外权限。
+- **OPPO 本地转接**　主动运行 `oppo-start --apply` 才会启动手机上的 ADB shell 辅助程序。需要同版本 APK，不用给它授予日志、无障碍或写入设置权限。
 - **荣耀开机提醒**　允许自启动和发送通知。系统若不投递开机事件或应用被强行停止，可能收不到通知。
 - **荣耀自动修复**　需要通过 ADB 单独授权 `WRITE_SECURE_SETTINGS`。它能修改广泛的系统设置。只给信任的构建授权，具体命令见[面板说明](docs/Panel.md)。
 
-手机端没有联网、录音、相机、文件、无障碍或设备管理权限，不要求 Root。它不上传数据，也不常驻监听按键。
+AssistKeep APK 没有联网、录音、相机、文件、无障碍或设备管理权限，不要求 Root。APK 自身不常驻。系统唤起的助理有自己的权限和数据处理方式。
 
 ## 实际会改哪些内容？
 
@@ -17,11 +18,21 @@
 | 荣耀 `disable-yoyo --apply` | 只对用户 0 停用 YOYO，保留应用和数据 |
 | 荣耀 `repair --apply` | 先停用 YOYO，再按条件同步三项设置。后续失败不会自动重新启用 YOYO |
 | 荣耀 APK 自动修复 | 获授权、开启修复且 YOYO 已停用时，按条件同步下面三项设置 |
+| OPPO `oppo-start --apply` | 备份主用户的 `secure speech_assist_power_wakeup`，需要时将其设为 0。启动[本地辅助程序](tools/coloros.sh)，保留小布应用和数据 |
+| OPPO `oppo-stop --apply` | 停止转接并清理脚本。备份与手机及固件相符时还原按键。不会改动默认助理 |
 | 其他支持品牌的 `try-power` | 确认备用关机菜单、写入备份并通过检查后，试改一项全局设置。详见[试用和恢复](docs/Brands.md) |
 
 荣耀三项设置为 `secure invoke_hivoice_keypress_type`（设为 `none`）、`global power_button_long_press`（设为 5）和 `secure voice_interaction_service`（设为系统已选的兼容服务）。不会写入默认助理角色或替你选择新应用。工具会核对服务声明，但无法验证第三方应用的发行者，请自行确认来源。
 
 写入时若断电、断线、切换助理或被系统拒绝，可能只完成部分步骤。请先检查现状，再查看[恢复说明](docs/Recovery.md)。
+
+## OPPO 辅助程序能看到什么？
+
+辅助程序以 ADB shell 身份运行，权限高于普通应用。启动前请确认电脑工具来源可信。程序从 Android 的 system 日志缓冲区筛选系统服务的进程号、用户号、固定按键标签和长按事件，在内存中处理。它不读取输入设备，不保存事件，不上传日志。收到匹配的长按时再检查屏幕、用户、设置与助理绑定。
+
+唤醒入口仅接收固定操作，不接受目标包名或外部命令。APK 要求外部调用者持有 `android.permission.DUMP`，应用自身不申请该权限。Android 的 [showAssist](https://developer.android.com/reference/android/app/Activity#showAssist(android.os.Bundle)) 可能按系统设置把当前上下文交给你选的助理，请按需要检查助理的屏幕内容权限。
+
+辅助程序使用 `/data/local/tmp/assistkeep-coloros` 保存脚本与运行标记。关掉面板开关会暂停响应，本地进程仍然存在。要完整停止，请使用[停止与恢复命令](docs/OPPO.md)。正常重启会结束进程，脚本文件和按键设置可能保留，程序不会自行启动。
 
 ## 哪些内容会留下？
 

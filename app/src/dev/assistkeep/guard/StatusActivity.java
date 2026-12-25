@@ -77,17 +77,33 @@ public final class StatusActivity extends Activity {
         if(s.family!=null) {
             row(card,"默认数字助理",s.verified?s.label:"未确认",s.verified);
             boolean hot="5".equals(s.power);
-            row(card,"电源键长按",hot?"默认助理":"1".equals(s.power)?"电源菜单":
-                "4".equals(s.power)?"语音入口":"未确认",hot);
+            boolean color="OPPO".equals(s.family) && (s.colorKey || s.oppoWake!=null);
+            row(card,color?"Android 长按设置":"电源键长按",hot?"默认助理":"1".equals(s.power)?"电源菜单":
+                "4".equals(s.power)?"语音入口":color && s.power==null?"系统预设":"未确认",hot && !color);
+            if(color) row(card,"小布电源键唤醒","1".equals(s.oppoWake)?"已开启":
+                "0".equals(s.oppoWake)?"已关闭":"未确认","0".equals(s.oppoWake));
             boolean match=s.verified && s.target.equals(s.voice);
             row(card,"语音服务",match?"与选择一致":"未确认",match);
             LinearLayout guide=box(Color.WHITE,16,14);
-            text(guide,"长按打开了别的应用？",16,GREEN,true,0);
+            text(guide,s.colorKey?"让长按跟随默认助理":"长按打开了别的应用？",16,GREEN,true,0);
             String help="小米".equals(s.family)?"打开「更多设置 → 快捷手势」，看看电源键有没有单独指定应用。":
+                color?"ColorOS 可以单独把电源键交给小布。只关掉小布唤醒，长按可能没反应。":
                 "OPPO".equals(s.family)?"在设置里搜索「长按电源键」或「小布唤醒」，看看按键指向了谁。":
                 "在设置里搜索「按键唤醒」，查看电源键的快捷操作。";
             text(guide,help,15,INK,false,8);
-            text(guide,"此面板只查看设置。需要调整时可以连接电脑。",14,GREY,false,8);
+            if(s.colorKey) {
+                text(guide,"首次使用和手机重启后，在电脑运行 oppo-start。想恢复原来的按键，运行 oppo-stop。",14,GREY,false,8);
+                Switch toggle=new Switch(this);
+                toggle.setText("允许长按唤起助理"); toggle.setTextSize(16); toggle.setTextColor(INK);
+                toggle.setMinHeight(dp(52)); toggle.setFilterTouchesWhenObscured(true);
+                toggle.setChecked(Guard.prefs(this).getBoolean("allowPress",true));
+                toggle.setOnCheckedChangeListener((v,on)->{
+                    Guard.prefs(this).edit().putBoolean("allowPress",on).apply();
+                    render();
+                });
+                guide.addView(toggle,new LinearLayout.LayoutParams(-1,-2));
+                text(guide,"这个开关只控制面板是否响应，不能启动或停止电脑开启的辅助程序。",13,GREY,false,3);
+            } else text(guide,"此面板只查看设置。需要调整时可以连接电脑。",14,GREY,false,8);
             action("选择系统数字助理",true,v->chooseAssistant());
             action("打开系统设置",false,v->launch(new Intent(Settings.ACTION_SETTINGS)));
             action("重新检查",false,v->render());
@@ -121,11 +137,23 @@ public final class StatusActivity extends Activity {
         Policy.State state=s.state();
         boolean ok=state==Policy.State.OK;
         String unknown="未确认";
-        text(root,"ASSISTKEEP     /     1.1.2",12,GREEN,true,0).setLetterSpacing(.11f);
+        text(root,"ASSISTKEEP     /     1.2.0",12,GREEN,true,0).setLetterSpacing(.11f);
         text(root,"长按电源键",28,INK,true,7);
         LinearLayout summary=box(ok?0xffd9f3e8:0xffffeed5,18,18);
-        text(summary,Guard.label(state),21,ok?GREEN:AMBER,true,0);
-        text(summary,Guard.advice(state),15,INK,false,7);
+        String title=Guard.label(state), note=Guard.advice(state);
+        if(s.colorKey && state==Policy.State.REVIEW && s.target.equals(s.voice)) {
+            if("1".equals(s.oppoWake)) {
+                title="长按唤醒小布";
+                note="当前按键由小布接管。换默认助理不会改变这个开关。";
+            } else if("0".equals(s.oppoWake)) {
+                boolean allowed=Guard.prefs(this).getBoolean("allowPress",true);
+                title=allowed?"小布按键已关闭":"已暂停长按唤醒";
+                note=allowed?"请解锁后长按试一下。没反应时，用电脑检查辅助程序是否在运行。":
+                    "重新打开下方开关即可允许响应。切换默认助理无需重装。";
+            }
+        }
+        text(summary,title,21,ok?GREEN:AMBER,true,0);
+        text(summary,note,15,INK,false,7);
         LinearLayout card=box(Color.WHITE,16,14);
         if(!s.supported) {
             diagnostics(s,card);

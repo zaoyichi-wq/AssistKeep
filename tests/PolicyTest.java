@@ -50,6 +50,25 @@ public final class PolicyTest {
         ok(!compatible(t,p,t+"2",true,true,BIND,true));
         ok(!compatible(t,YO,t,true,true,BIND,true));
         ok(!compatible(t,"test.other",t,true,true,BIND,true));
+        ok(colorKey("OPPO","PMX110",37));
+        ok(!colorKey("OPPO","PMX110",36));
+        ok(!colorKey("OPPO","PJZ110",37));
+        ok(!colorKey("OnePlus","PMX110",37));
+        Snapshot color=sample("test.first");
+        color.family="OPPO"; color.colorKey=true; color.oppoWake="1";
+        ok(!color.canShow(true) && color.state()==State.REVIEW);
+        color.oppoWake="0"; color.power=null;
+        ok(color.canShow(true) && !color.canShow(false));
+        color.selectedPackage="test.second"; color.target="test.second/test.second.New";
+        ok(!color.canShow(true));
+        color.voice=color.target; ok(color.canShow(true));
+        color.verified=false; ok(!color.canShow(true));
+        color.verified=true; color.power="1"; ok(!color.canShow(true));
+        color.power="5"; ok(color.canShow(true));
+        color.unknown=true; ok(!color.canShow(true));
+        color.unknown=false; color.oppoWake=null; ok(!color.canShow(true));
+        color.oppoWake="0"; color.target=null; ok(!color.canShow(true));
+        color.target=color.voice; color.colorKey=false; ok(!color.canShow(true));
         System.out.println(count+" policy checks passed.");
     }
 }

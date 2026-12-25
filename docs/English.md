@@ -24,6 +24,12 @@ python3 tools/assistkeep.py check
 
 This command is read-only. If offered `repair`, save the original values first. Repair disables YOYO for the main user and can affect voice, translation and AI key features, even if the shortcut fails to update. The separate `try-power` option affects the whole device. Confirm another way to reach the power menu and keep your backup before trying it. See [recovery instructions](Recovery.md).
 
+## When ColorOS opens Xiaobu
+
+If the check suggests `oppo-start`, install the matching APK. Run `python3 tools/assistkeep.py oppo-start --apply` to save your original shortcut and turn off Xiaobu's power button trigger. A local ADB shell helper filters the system's long-press event and asks Android to show the selected assistant while the device is unlocked. You can change assistants in Android settings, or pause responses from the phone panel.
+
+The helper exits on reboot. Use the same command to start it again. Run `python3 tools/assistkeep.py oppo-stop --apply` from the original directory to stop it and restore the shortcut. Keep `../assistkeep-oppo.json` private. Stop before updating or uninstalling. See the [ColorOS guide](OPPO.md).
+
 ## Build the APK
 
 On macOS or Linux, install JDK 17, Android SDK Platform 36 and Build-Tools 36.0.0. Replace the path below with your SDK directory.

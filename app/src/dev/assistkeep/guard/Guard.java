@@ -10,7 +10,7 @@ import android.service.voice.VoiceInteractionService;
 
 import static dev.assistkeep.guard.Policy.*;
 
-/** No IPC command surface. All targets and settings are fixed by the signed application. */
+/** Inspects the system selection. Only the supported HONOR path can repair settings. */
 final class Guard {
     private static final String WRITE = "android.permission.WRITE_SECURE_SETTINGS";
     private static final String CHANNEL = "assist_status";
@@ -74,6 +74,11 @@ final class Guard {
             resolve(pm,s);
             s.voice=normalized(Settings.Secure.getString(r,VOICE));
             s.power=Settings.Global.getString(r,POWER);
+            if ("OPPO".equals(s.family)) {
+                s.colorKey=colorKey(Build.MANUFACTURER,Build.MODEL,Build.VERSION.SDK_INT);
+                try { s.oppoWake=Settings.Secure.getString(r,OPPO_WAKE); }
+                catch (SecurityException denied) { s.oppoWake="unavailable"; }
+            }
         } catch (PackageManager.NameNotFoundException | RuntimeException e) {
             s.unknown=true;
         }

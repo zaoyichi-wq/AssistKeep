@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="dev.assistkeep.guard" android:versionCode="10102" android:versionName="1.1.2">
+    package="dev.assistkeep.guard" android:versionCode="10200" android:versionName="1.2.0">
   <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -13,6 +13,10 @@
   </queries>
   <application android:allowBackup="false" android:usesCleartextTraffic="false"
       android:label="@string/app" android:icon="@drawable/logo" android:theme="@style/AppTheme">
+    <activity android:name=".LongPressActivity" android:exported="true"
+        android:permission="android.permission.DUMP" android:excludeFromRecents="true"
+        android:taskAffinity="dev.assistkeep.guard.press" android:launchMode="singleTask"
+        android:theme="@style/PressTheme" />
     <activity android:name=".StatusActivity" android:exported="true"
         android:launchMode="singleTop">
       <intent-filter>

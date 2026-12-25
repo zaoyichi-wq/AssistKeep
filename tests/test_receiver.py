@@ -16,6 +16,29 @@ FAKES = {
         public static class VERSION { public static int SDK_INT=37; }
     """,
     "android.os.UserManager": "public boolean isSystemUser(){return true;}",
+    "android.os.Bundle": "",
+    "android.os.PowerManager": "public boolean awake=true; public boolean isInteractive(){return awake;}",
+    "android.app.KeyguardManager": """
+        public boolean locked;
+        public boolean isKeyguardLocked(){return locked;}
+        public boolean isDeviceLocked(){return locked;}
+    """,
+    "android.view.WindowManager": """
+        public static class LayoutParams { public static int FLAG_NOT_TOUCHABLE=1; }
+        public WindowManager getDecorView(){return this;}
+        public void addFlags(int f){}
+        public void postDelayed(Runnable fn,int ms){}
+    """,
+    "android.app.Activity": """
+        public boolean finishing=false;
+        public int assistCalls;
+        protected void onCreate(android.os.Bundle b){}
+        public void onWindowFocusChanged(boolean f){}
+        public void finish(){finishing=true;}
+        public boolean isFinishing(){return finishing;}
+        public android.view.WindowManager getWindow(){return new android.view.WindowManager();}
+        public boolean showAssist(android.os.Bundle b){assistCalls++;return true;}
+    """,
     "android.content.BroadcastReceiver": """
         public void onReceive(Context c, Intent i){}
         public java.util.concurrent.CountDownLatch latch=new java.util.concurrent.CountDownLatch(1);
@@ -77,12 +100,16 @@ FAKES = {
         public SharedPreferences prefs=new SharedPreferences();
         public android.content.pm.PackageManager pm=new android.content.pm.PackageManager();
         public android.app.NotificationManager nm=new android.app.NotificationManager();
+        public android.os.PowerManager power=new android.os.PowerManager();
+        public android.app.KeyguardManager keyguard=new android.app.KeyguardManager();
         public Context getApplicationContext(){return this;}
         public SharedPreferences getSharedPreferences(String k,int m){return prefs;}
         public int checkSelfPermission(String p){return grant?0:-1;}
         public android.content.pm.PackageManager getPackageManager(){return pm;}
         public ContentResolver getContentResolver(){return r;}
         public <T> T getSystemService(Class<T> cls){
+            if(cls.equals(android.os.PowerManager.class)) return cls.cast(power);
+            if(cls.equals(android.app.KeyguardManager.class)) return cls.cast(keyguard);
             return cls.cast(cls.equals(android.app.NotificationManager.class)?nm:new android.os.UserManager());
         }
     """,
@@ -234,6 +261,46 @@ TEST = """
             check(Guard.inspect(c).state()==(outside ? Policy.State.UNSUPPORTED : Policy.State.SELECT));
             check(c.r.writes.isEmpty() && c.pm.lookups==count && c.nm.notices==notices);
         }
+        android.os.Build.MANUFACTURER="OPPO";
+        android.os.Build.MODEL="PMX110";
+        android.os.Build.VERSION.SDK_INT=37;
+        c.r.values.put("assistant",A); c.r.values.put(VOICE,A);
+        c.r.values.remove("power_button_long_press");
+        c.r.values.put(Policy.OPPO_WAKE,"1");
+        send(c,BOOT);
+        check(!Guard.inspect(c).canShow(true));
+        c.r.values.put(Policy.OPPO_WAKE,"0");
+        check(Guard.inspect(c).canShow(true));
+        c.r.values.put("assistant",B);
+        check(!Guard.inspect(c).canShow(true));
+        c.r.values.put(VOICE,B);
+        check(Guard.inspect(c).canShow(true));
+        send(c,UPDATE);
+        c.r.values.remove("assistant");
+        check(!Guard.inspect(c).canShow(true));
+        check(c.r.writes.isEmpty() && c.nm.notices==notices);
+        for(String mode:new String[]{"normal","switched","lock","sleep","paused","none","changed",
+                                     "xiaobu","recreate","unknown","wrongModel"}) {
+            LongPressActivity a=new LongPressActivity();
+            a.r.values.put("assistant",A); a.r.values.put(VOICE,A); a.r.values.put(Policy.OPPO_WAKE,"0");
+            if(mode.equals("paused")) a.prefs.store.put("allowPress",false);
+            if(mode.equals("xiaobu")) a.r.values.put(Policy.OPPO_WAKE,"1");
+            if(mode.equals("none")) a.r.values.remove("assistant");
+            if(mode.equals("sleep")) a.power.awake=false;
+            if(mode.equals("unknown")) a.r.values.put("power_button_long_press","9");
+            if(mode.equals("wrongModel")) android.os.Build.MODEL="other";
+            a.onCreate(mode.equals("recreate")?new android.os.Bundle():null);
+            a.onWindowFocusChanged(false);
+            check(a.assistCalls==0);
+            if(mode.equals("changed") || mode.equals("switched")) a.r.values.put("assistant",B);
+            if(mode.equals("switched")) a.r.values.put(VOICE,B);
+            if(mode.equals("lock")) a.keyguard.locked=true;
+            a.onWindowFocusChanged(true);
+            a.onWindowFocusChanged(true);
+            check(a.assistCalls==((mode.equals("normal") || mode.equals("switched"))?1:0));
+            check(a.r.writes.isEmpty());
+            android.os.Build.MODEL="PMX110";
+        }
     }
 """
 
@@ -242,11 +309,12 @@ class ReceiverTest(unittest.TestCase):
     def test_real_receiver_with_in_memory_android_doubles(self):
         with tempfile.TemporaryDirectory() as directory:
             tmp=pathlib.Path(directory)
-            sources=[SOURCE/f for f in ("Policy.java","Guard.java","CheckReceiver.java")]
+            sources=[SOURCE/f for f in ("Policy.java","Guard.java","CheckReceiver.java","LongPressActivity.java")]
             for full,body in {**FAKES,"dev.assistkeep.guard.CallbackTest":TEST}.items():
                 package,_,name=full.rpartition(".")
                 path=tmp/(name+".java")
-                path.write_text("package "+package+"; public class "+name+" {"+body+"}",encoding="utf-8")
+                parent=" extends android.content.Context" if full=="android.app.Activity" else ""
+                path.write_text("package "+package+"; public class "+name+parent+" {"+body+"}",encoding="utf-8")
                 sources.append(path)
             subprocess.run(["javac","--release","8","-encoding","UTF-8","-d",tmp,*sources],check=True)
             subprocess.run(["java","-cp",tmp,"dev.assistkeep.guard.CallbackTest"],check=True,timeout=30)

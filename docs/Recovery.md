@@ -37,6 +37,16 @@ python3 tools/assistkeep.py disable-yoyo --apply
 
 </details>
 
+## 怎样恢复小布按键？
+
+如果用过 `oppo-start`，请在原来的项目目录执行以下命令。转接会停止，小布按键恢复到备份的状态。你现在选的默认助理不会变。
+
+```sh
+python3 tools/assistkeep.py oppo-stop --apply
+```
+
+如果启动时用过 `--backup`，停止时也要指定同一份文件。备份不在了，可以在手机设置中搜索「小布唤醒」手动恢复。[查看详细步骤](OPPO.md)
+
 ## 其他品牌怎样撤销试用？
 
 小米、OPPO、vivo 只运行过检查、观察或报告时，无需恢复。若用过 `try-power`，在原设备、原系统版本、原目录使用自己的备份。

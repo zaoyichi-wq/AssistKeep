@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from test_bridge import A, B, ONE, TWO, MockPhone
-from assistkeep import Device, KEY, POWER, VOICE, YO, Stop, dump_holder, field
+from assistkeep import Device, KEY, POWER, VOICE, YO, OPPO_WAKE, Stop, dump_holder, field
 
 
 class Android(MockPhone):
@@ -34,6 +34,8 @@ class Android(MockPhone):
             return "\n".join([self.vals[VOICE],"skipped",self.vals[POWER],"END"])
         if cmd=="settings --user 0 get system long_press_power_key":
             return self.shortcut
+        if cmd=="settings --user 0 get secure "+OPPO_WAKE:
+            return self.vals.get(OPPO_WAKE,"null")
         if cmd=="settings get global "+POWER:
             return self.vals[POWER]
         if cmd.startswith("dumpsys voiceinteraction"):

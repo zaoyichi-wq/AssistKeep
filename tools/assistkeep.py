@@ -10,6 +10,7 @@ import shlex
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 YO = "com.hihonor.magicvoice"
 PANEL = "dev.assistkeep.guard/.StatusActivity"
@@ -19,6 +20,11 @@ BIND = "android.permission.BIND_VOICE_INTERACTION"
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+")
 CLASS = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)+")
 KEY = "invoke_hivoice_keypress_type"
+OPPO_WAKE = "speech_assist_power_wakeup"
+OPPO_APP = "com.heytap.speechassist"
+HELPER = "/data/local/tmp/assistkeep-coloros"
+PRESS = "dev.assistkeep.guard/.LongPressActivity"
+OPPO_BACKUP = "../assistkeep-oppo.json"
 POWER = "power_button_long_press"
 VOICE = "voice_interaction_service"
 ALLOWED = {("secure", KEY): "none", ("global", POWER): "5"}
@@ -26,7 +32,7 @@ BRANDS = {"xiaomi":"Xiaomi", "redmi":"Xiaomi", "poco":"Xiaomi", "oppo":"OPPO",
           "vivo":"vivo", "iqoo":"vivo"}
 GUIDES = {
     "Xiaomi":"在「更多设置 → 快捷手势」检查长按电源键是否绑定小爱或指定搜索。只选系统数字助理入口。",
-    "OPPO":"在设置中搜索「长按电源键」和「小布唤醒」。部分国行系统会绕过默认助理。",
+    "OPPO":"ColorOS 的小布唤醒和 Android 默认助理是两个设置。",
     "vivo":"在设置中搜索「按键唤醒」和「长按电源键」。区分蓝心小V / Jovi 的专属入口与系统助理。"
 }
 
@@ -77,6 +83,9 @@ class Device:
         return (bool(self.family) and self.user=="0" and self.sdk.isdigit()
                 and 33<=int(self.sdk)<=37 and bool(self.model)
                 and not (self.family=="OPPO" and self.model.upper()=="PJZ110"))
+
+    def color_key(self):
+        return (self.brand=="OPPO" and self.model=="PMX110" and self.sdk=="37" and self.user=="0")
 
     def hardware(self):
         return (self.brand.upper() == "HONOR" and self.model == "BKQ-AN10" and
@@ -131,6 +140,11 @@ class Probe:
     shortcut: str
     shown: bool
 
+    def can_relay(self):
+        return (self.device.color_key() and self.shortcut in ("xiaobu","xiaobu-off")
+                and self.bound and not self.shown and bool(self.choice.target)
+                and self.choice.power in ("5","null") and self.policy=="assistant")
+
     def configured(self):
         return (self.bound and self.choice.power=="5" and self.policy=="assistant"
                 and self.shortcut in ("absent","n/a") and self.device.trial_device())
@@ -144,10 +158,19 @@ class Probe:
     def advice(self):
         if not self.device.trial_device():
             return "这台手机只支持检查。请在系统设置里调整电源键。"
-        if self.shortcut not in ("absent","n/a"):
-            return "请先到「快捷手势」查看长按电源键有没有单独指定应用。"
         if not self.bound:
             return "请在系统设置里选好数字助理，再运行 check。"
+        if self.device.family=="OPPO":
+            if self.can_relay():
+                return "这台手机可以用本地辅助程序转接长按。手机重启后需要重新启动。"
+            if self.shortcut=="xiaobu":
+                return "长按可能直接打开小布。先在设置里查看「长按电源键」和「小布唤醒」。"
+            if self.shortcut=="xiaobu-off":
+                return "小布的按键唤醒已关。请在解锁后长按电源键，确认实际打开的应用。"
+            if self.shortcut=="unknown":
+                return "未能确认小布的按键设置。请在手机里查看「长按电源键」。"
+        if self.shortcut not in ("absent","n/a"):
+            return "请先到「快捷手势」查看长按电源键有没有单独指定应用。"
         if self.configured():
             return "按键已设为默认助理。长按电源键试一下，或运行 observe 查看两次长按结果。"
         if self.eligible():
@@ -275,6 +298,17 @@ class Bridge:
                 value=self.shell("settings --user 0 get system long_press_power_key")
                 shortcut={"null":"absent","launch_voice_assistant":"vendor-assistant",
                           "launch_google_search":"google-search"}.get(value,"other")
+            except Stop:
+                shortcut="unknown"
+        elif d.family=="OPPO":
+            # The OPPO key dispatcher can handle a press even when Android reports
+            # LONG_PRESS_POWER_ASSISTANT. Never replace a ColorOS action with a
+            # speculative global setting.
+            try:
+                value=self.shell("settings --user 0 get secure "+OPPO_WAKE)
+                shortcut={"1":"xiaobu","0":"xiaobu-off","null":"absent"}.get(value,"unknown")
+                if d.model.upper()=="PMX110" and shortcut=="absent":
+                    shortcut="unknown"
             except Stop:
                 shortcut="unknown"
         return Probe(d,c,bound and c.target==c.voice,policy,menu,shortcut,shown)
@@ -439,6 +473,35 @@ class Bridge:
                 label={"vendor-assistant":"厂商助理","google-search":"Google 搜索","absent":"未设置",
                        "other":"其他动作"}.get(probe.shortcut,"读取失败")
                 print("厂商快捷动作　"+label)
+            elif d.family=="OPPO":
+                label={"xiaobu":"已开启","xiaobu-off":"已关闭","absent":"没有此项"}.get(probe.shortcut,"未确认")
+                print("小布电源键唤醒　"+label)
+                if d.color_key():
+                    relay=ColorOS(self)
+                    state=relay.status()
+                    print("本地辅助程序　"+{"stopped":"未运行","running":"运行中"}.get(state,"请检查"))
+                    if state=="running":
+                        if probe.can_relay() and probe.shortcut=="xiaobu-off":
+                            print("解锁后长按试一下。需要暂停时，可在手机面板关闭响应。")
+                        elif probe.shown:
+                            print("请先收起助理浮层，再运行 check。")
+                        elif not probe.bound:
+                            print("请重新选择兼容的默认数字助理。")
+                        else:
+                            print("按键设置已变化，暂不转接。")
+                        print("停止并恢复原按键时，将 check 换成 oppo-stop --apply。")
+                        return probe.can_relay() and probe.shortcut=="xiaobu-off"
+                    if state=="stopped" and probe.can_relay() and relay.profile(d):
+                        print(probe.advice())
+                        print("安装本版 APK 后，可将 check 换成 oppo-start --apply。详见 docs/OPPO.md。")
+                        return False
+                    if not probe.bound:
+                        print("请在系统设置里选择兼容的默认数字助理。")
+                    elif probe.shown:
+                        print("请先收起助理浮层，再运行 check。")
+                    else:
+                        print("当前条件不适合启动转接。请查看 docs/OPPO.md。")
+                    return False
             print(probe.advice())
             if probe.eligible():
                 print("试用会影响所有用户。需要试用时，将 check 换成以下参数。")
@@ -478,6 +541,175 @@ class Bridge:
         return bool(ok)
 
 
+class ColorOS:
+    """One opt-in, reversible key relay. Never writes the assistant role or voice service."""
+    source = Path(__file__).resolve().with_name("coloros.sh")
+    remote = HELPER+"/relay.sh"
+    key = "settings --user 0 get secure "+OPPO_WAKE
+    private = ('[ ! -L '+HELPER+' ] && [ "$(stat -c %u:%a '+HELPER+')" = 2000:700 ]')
+    # Reading status never creates a directory, starts a process or writes a setting.
+    check = ('if [ ! -e '+HELPER+' ]; then echo stopped; elif ! ( '+private+' ); then echo unknown; '
+             'else cd '+HELPER+' || exit 1; if [ -L lock ]; then echo unknown; '
+             'elif [ ! -e lock ] || flock -n -s 0 <lock; then echo stopped; '
+             'elif [ -f ready ] && [ ! -f stop ]; then echo running; else echo changing; fi; fi')
+
+    def __init__(self,bridge):
+        self.b=bridge
+
+    def profile(self,d):
+        return (d.color_key() and self.b.shell("getprop ro.build.version.oplusrom")=="V17.0.0"
+                and "package:"+OPPO_APP in self.b.shell("pm list packages -s --user 0 "+OPPO_APP).splitlines())
+
+    def status(self):
+        state=self.b.shell(self.check)
+        return state if state in ("stopped","running","changing") else "unknown"
+
+    def apk(self):
+        name=PRESS.split("/")[0]
+        if "package:"+name+" versionCode:10200" not in self.b.shell(
+                "pm list packages --show-versioncode --user 0 "+name).splitlines():
+            raise Stop("请先在手机安装配套的 AssistKeep 1.2.0 APK。")
+        if PRESS not in self.b.shell("cmd package resolve-activity --brief --user 0 -n "+PRESS).splitlines():
+            raise Stop("未找到本版长按入口，检查手机应用是否启用。")
+        path=self.b.shell("pm path --user 0 "+name)
+        if not re.fullmatch(r"package:/data/app/[a-zA-Z0-9_+=./~-]+/base\.apk",path) or ".." in path:
+            raise Stop("无法核对手机面板安装路径。")
+        value=self.b.shell("sha256sum "+shlex.quote(path[8:])).split()
+        if not value or not re.fullmatch("[0-9a-f]{64}",value[0]):
+            raise Stop("无法确认已安装的 APK。")
+        return value[0]
+
+    def stage(self):
+        digest=hashlib.sha256(self.source.read_bytes()).hexdigest()
+        self.b.shell("umask 077; if [ ! -e "+HELPER+" ]; then mkdir -m 700 "+HELPER+" || exit 1; fi; "
+                     +self.private+' && [ ! -L '+self.remote+' ] && [ ! -L '+HELPER+'/lock ] || exit 1')
+        if self.status()!="stopped":
+            raise Stop("辅助程序状态已变化，请重新检查。")
+        existing=self.b.shell('if [ -e '+self.remote+' ]; then sha256sum '+self.remote+'; else echo new; fi')
+        if existing=="new":
+            self.b.adb("push",str(self.source),self.remote)
+        elif not existing.startswith(digest+" "):
+            raise Stop("手机上有其他版本的辅助脚本，请先用对应版本停止并清理。")
+        if not self.b.shell("sha256sum "+self.remote).startswith(digest+" "):
+            raise Stop("上传的辅助脚本与电脑端不一致。")
+
+    def control(self,action,apk=None):
+        if action=="start" and apk and re.fullmatch("[0-9a-f]{64}",apk):
+            args="start "+apk
+        elif action=="stop" and apk is None:
+            args="stop"
+        else:
+            raise Stop("无效的辅助命令。")
+        digest=hashlib.sha256(self.source.read_bytes()).hexdigest()
+        cmd=(self.private+' && [ ! -L '+self.remote+' ] && '
+             '[ "$(sha256sum '+self.remote+' | cut -c1-64)" = '+digest+' ] || exit 1; '
+             '/system/bin/sh '+self.remote+" "+args)
+        return self.b.shell(cmd)
+
+    def save(self,path,d,before):
+        record={"format":"assistkeep-oppo-1","device":self.b.token(d),"before":before}
+        if Path(path).exists():
+            old=self.load(path,d)
+            if before!=old["before"] and before!="0":
+                raise Stop("旧备份与目前的小布设置不一致，请用 --backup 指定一个新文件。")
+            return old
+        with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"w") as f:
+            json.dump(record,f)
+            f.flush()
+            os.fsync(f.fileno())
+        return record
+
+    def load(self,path,d):
+        try:
+            with open(path,encoding="utf8") as f:
+                record=json.loads(f.read(2048))
+        except (ValueError,FileNotFoundError):
+            raise Stop("未找到有效的 OPPO 备份。请使用启动时的备份文件或在手机上恢复按键。")
+        if (not isinstance(record,dict) or record.get("format")!="assistkeep-oppo-1"
+                or record.get("before") not in ("0","1") or record.get("device")!=self.b.token(d)):
+            raise Stop("OPPO 备份不属于这台手机或本次固件。请在系统设置里核对按键。")
+        return record
+
+    def restore(self,record,d):
+        if not self.profile(d) or self.b.device()!=d or self.b.token(d)!=record["device"]:
+            raise Stop("设备或系统版本已变，未改动按键。")
+        current=self.b.shell(self.key)
+        if current==record["before"]:
+            return
+        if (record["before"]!="1" or current!="0" or self.status()!="stopped"
+                or self.b.device()!=d or self.b.shell(self.key)!="0"):
+            raise Stop("按键或辅助程序状态有变化，未覆盖。")
+        self.b.shell("settings --user 0 put secure "+OPPO_WAKE+" 1")
+        if self.b.shell(self.key)!="1":
+            raise Stop("未确认小布按键已恢复，请在设置里核对。")
+
+    def halt(self,d):
+        if self.b.device()!=d:
+            raise Stop("手机或用户已变化，停止操作。")
+        state=self.status()
+        if state in ("changing","running") and self.control("stop")!="stopped":
+            raise Stop("尚未确认辅助程序已退出，请重新检查。")
+        if self.status()!="stopped":
+            raise Stop("无法确认辅助程序状态。")
+        # Remove only this version's script and its private runtime markers.
+        digest=hashlib.sha256(self.source.read_bytes()).hexdigest()
+        self.b.shell('if [ -d '+HELPER+' ]; then '+self.private+' || exit 1; cd '+HELPER+' || exit 1; '
+                     '[ -f relay.sh ] || exit 0; [ ! -L relay.sh ] && [ ! -L lock ] || exit 1; '
+                     '[ "$(sha256sum relay.sh | cut -c1-64)" = '+digest+' ] || exit 1; '
+                     'exec 9>>lock; flock -n 0 <&9 || exit 1; '
+                     'for f in ready stop relay.sh lock; do [ ! -f "$f" ] || unlink "$f" || exit 1; done; '
+                     'cd /; rmdir '+HELPER+' || exit 1; fi')
+
+    def start(self,path):
+        p=self.b.probe()
+        d=p.device
+        if not self.profile(d) or not p.can_relay():
+            raise Stop("请核对机型、系统版本、默认助理和小布开关，收起浮层再试。")
+        state=self.status()
+        if state=="running":
+            self.load(path,d)
+            if p.shortcut!="xiaobu-off":
+                raise Stop("小布已重新接管按键。请先停止辅助程序。")
+            print("辅助程序已在运行，无需重复启动。")
+            return
+        if state!="stopped":
+            raise Stop("辅助程序状态不明，请先检查。")
+        apk=self.apk()
+        before="1" if p.shortcut=="xiaobu" else "0"
+        record=self.save(path,d,before)
+        self.stage()
+        if (self.b.probe()!=p or self.b.token(d)!=record["device"] or self.apk()!=apk
+                or self.status()!="stopped" or self.b.shell(self.key)!=before):
+            raise Stop("设备、按键或助理已变化，未改动设置。")
+        print("已保存按键原值。断线时请用同一份备份运行 oppo-stop --apply。",flush=True)
+        try:
+            if before=="1":
+                self.b.shell("settings --user 0 put secure "+OPPO_WAKE+" 0")
+            wanted=dataclasses.replace(p,shortcut="xiaobu-off")
+            if self.b.probe()!=wanted or self.control("start",apk)!="running":
+                raise Stop("ColorOS 未接受按键设置或辅助程序未启动。")
+            time.sleep(0.45)
+            if self.b.probe()!=wanted or self.status()!="running":
+                raise Stop("复查时助理、按键或运行状态已发生变化。")
+        except (Stop,OSError,subprocess.TimeoutExpired,KeyboardInterrupt) as error:
+            try:
+                self.halt(d)
+                self.restore(record,d)
+            except (Stop,OSError,subprocess.TimeoutExpired,KeyboardInterrupt) as failure:
+                raise Stop("尚未确认还原。请重新连接，用原备份运行 oppo-stop --apply。") from failure
+            raise Stop("启动中断，已停止并复查原按键。") from error
+        print("转接已启动。解锁后长按一次，息屏再解锁试第二次。手机重启后需重新启动。")
+
+    def stop(self,path):
+        d=self.b.device()
+        if d.brand!="OPPO" or d.model!="PMX110" or d.user!="0":
+            raise Stop("只允许在原 OPPO 主用户停止。")
+        self.halt(d)
+        print("已确认辅助程序停止。")
+        self.restore(self.load(path,d),d)
+        print("已复查小布按键原值，默认数字助理保留当前选择。")
+
+
 def main():
     p=argparse.ArgumentParser(description="AssistKeep · 查看长按电源键会唤起哪个助理",
         formatter_class=argparse.RawDescriptionHelpFormatter,epilog="""首次连接
@@ -495,12 +727,17 @@ def main():
   verify-switch   跟随本人切换助理并切回，全程只读
   try-power       试改全局长按，先读 docs/Brands.md
   restore-power   用原备份恢复全局长按
-  试改和恢复均需 --apply --backup 文件路径""")
+  试改和恢复均需 --apply --backup 文件路径
+
+ColorOS 本地转接（需配套 APK）
+  oppo-start      暂停小布电源键唤醒并启动本机辅助程序，需 --apply
+  oppo-stop       退出辅助程序并恢复小布按键，需 --apply
+  默认备份在 ../assistkeep-oppo.json。详情见 docs/OPPO.md""")
     p.add_argument("-s","--serial",help="设备标识，多个连接时必填")
     p.add_argument("--adb",default=os.environ.get("ADB","adb"))
     p.add_argument("--port",type=int,help="本机 ADB 服务端口")
     p.add_argument("action",metavar="命令",nargs="?",default="check",choices=("check","list","disable-yoyo","repair","panel",
-                   "report","observe","verify-switch","try-power","restore-power"))
+                   "report","observe","verify-switch","try-power","restore-power","oppo-start","oppo-stop"))
     p.add_argument("--apply",action="store_true",help="明确允许写入。repair 与 disable-yoyo 仅适用于受支持的荣耀机型")
     p.add_argument("--backup",help="试用时新建的本地备份文件，恢复时使用同一文件")
     args=p.parse_args()
@@ -508,6 +745,8 @@ def main():
         p.error("写入需 --apply。YOYO 相关语音、AI 键和翻译功能可能不可用。")
     if args.action in ("try-power","restore-power") and not (args.apply and args.backup):
         p.error("试用或还原全局长按设置需要 --apply 和 --backup 文件路径。")
+    if args.action in ("oppo-start","oppo-stop") and not args.apply:
+        p.error("ColorOS 本地转接会影响小布按键，请阅读 docs/OPPO.md 后加 --apply。")
     b=Bridge(args.adb,args.serial,args.port)
     if args.action=="list":
         if b.device().user!="0":
@@ -523,6 +762,10 @@ def main():
         b.trial(args.backup)
     elif args.action=="restore-power":
         b.restore(args.backup)
+    elif args.action=="oppo-start":
+        ColorOS(b).start(args.backup or OPPO_BACKUP)
+    elif args.action=="oppo-stop":
+        ColorOS(b).stop(args.backup or OPPO_BACKUP)
     elif args.action=="disable-yoyo":
         b.stop_yoyo()
         print("已确认仅对主用户停用 YOYO。未写入助理选择。")

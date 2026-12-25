@@ -5,6 +5,7 @@ import java.util.Objects;
 /** Pure rules. Neither the last package nor a provider allowlist is used as a default. */
 final class Policy {
     static final String YO = "com.hihonor.magicvoice";
+    static final String OPPO_WAKE = "speech_assist_power_wakeup";
     static final String BIND = "android.permission.BIND_VOICE_INTERACTION";
     enum State { OK, REPAIR, ADB, SELECT, UNSUPPORTED, UNKNOWN, PERMISSION, CHECK, VERIFY, REVIEW }
 
@@ -18,11 +19,18 @@ final class Policy {
 
     static final class Snapshot {
         boolean supported, systemYoyo, disabled, verified, writable, unknown;
-        String key, power, voice, target, selectedPackage, label, family;
+        String key, power, voice, target, selectedPackage, label, family, oppoWake;
+        boolean colorKey;
+        boolean canShow(boolean allowed) {
+            return allowed && colorKey && "OPPO".equals(family) && !unknown && verified
+                && "0".equals(oppoWake) && validTarget(target,selectedPackage)
+                && target.equals(voice) && (power==null || "5".equals(power));
+        }
         State state() {
             if (unknown) return State.UNKNOWN;
             if (family!=null) {
                 if (!verified || !validTarget(target,selectedPackage)) return State.SELECT;
+                if ("OPPO".equals(family) && (oppoWake!=null || colorKey)) return State.REVIEW;
                 return "5".equals(power) && target.equals(voice) ? State.VERIFY : State.REVIEW;
             }
             if (!supported || !systemYoyo) return State.UNSUPPORTED;
@@ -37,6 +45,9 @@ final class Policy {
                 && Objects.equals(target,other.target) && Objects.equals(key,other.key)
                 && Objects.equals(power,other.power) && Objects.equals(voice,other.voice);
         }
+    }
+    static boolean colorKey(String manufacturer,String model,int sdk) {
+        return "OPPO".equalsIgnoreCase(manufacturer) && "PMX110".equals(model) && sdk==37;
     }
     static boolean validTarget(String name,String pkg) {
         return pkg!=null && !pkg.isEmpty() && !YO.equals(pkg) && name!=null

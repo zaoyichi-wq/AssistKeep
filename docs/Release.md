@@ -47,7 +47,9 @@ keytool -genkeypair -alias assistkeep -keyalg RSA -keysize 3072 -validity 10000 
 
 ## 3. 本地归档
 
-更新清单版本号、界面版本、变更记录与发布说明。检查每个文件及 Git 状态。归档工具使用明确清单，不包含工作区、隐藏凭据或 Git 历史。若添加源码文件，也应同步更新归档清单。
+更新清单版本、界面版本、电脑工具的 APK 版本检查、变更记录与发布说明。检查每个文件及 Git 状态。归档工具使用明确清单，不包含工作区、隐藏凭据或 Git 历史。若添加源码文件，也应同步更新归档清单。
+
+电脑装有 `mksh` 或 `ksh` 时，测试还会在临时目录模拟 ColorOS 的按键分派、重复启动、切换和停止。没有这些命令时这一项会跳过。正式发布前建议用 Android 同代的 `mksh` 运行。
 
 ```sh
 python3 tools/archive.py --apk build/AssistKeep.apk --out build/release

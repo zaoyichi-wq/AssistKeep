@@ -2,7 +2,7 @@
 
 [返回图文首页](../README.md) · [手机面板](Panel.md) · [恢复原设置](Recovery.md)
 
-准备一台你信任的电脑和自己的手机。用数据线最简单。只想检查或修复时，手机上不用装 AssistKeep。
+准备一台你信任的电脑和自己的手机。用数据线最简单。只检查时，手机上不用装 AssistKeep。
 
 ## 1. 准备两个文件夹
 
@@ -11,7 +11,7 @@
 3. 下载 Google 的 [Android 平台工具](https://developer.android.com/tools/releases/platform-tools)。解压后，把整个 `platform-tools` 文件夹放到 `tools` 旁边。电脑已有可用的 `adb` 可以跳过这一步。
 
 ```text
-AssistKeep-v1.1.2/
+AssistKeep-v1.2.0/
 ├── README.md
 ├── tools/
 │   └── assistkeep.py
@@ -78,6 +78,8 @@ python3 tools/assistkeep.py check
 **设置已经一致**　收起助理，锁屏再解锁，长按电源键。能打开你选的应用就完成了。
 
 **提示重新选择助理**　回到系统设置，在「默认数字助理」里选好应用，再运行 `check`。
+
+**提示可以使用 `oppo-start`**　安装同版本 APK，按[小布按键设置](OPPO.md)开启转接。要用回原来的按键，按同一页的步骤停止并还原。
 
 **提示可以试用 `try-power`**　看[试用和恢复步骤](Brands.md)。试用会备份原值，退出时可以还原。没有其他方式打开关机菜单时，请保持原样。
 
