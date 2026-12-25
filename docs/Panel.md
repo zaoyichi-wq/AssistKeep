@@ -1,60 +1,38 @@
-# 手机面板怎么用
+# 在手机上设置长按唤醒
 
-[返回首页](../README.md) · [连接电脑](Start.md) · [关闭与卸载](Recovery.md)
+[返回首页](../README.md) · [电脑连接指南](Start.md) · [恢复与卸载](Recovery.md)
 
-手机面板叫 **长按助理检查**，支持 Android 13 及以上。它能显示设置，电脑还能核对系统实际运行的助理。只用电脑检查时不用装 APK。
+安装 [AssistKeep.apk](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk) 后，下拉控制中心，点「编辑」，添加「长按助理检查」。应用没有桌面图标。点这个快捷开关就能打开面板。
 
-## 安装并打开
+![添加快捷开关并打开面板](images/panel.svg)
 
-1. 下载安装 [AssistKeep.apk](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk)。
-2. 下拉控制中心，点「编辑」，把「长按助理检查」添加到常用开关。
-3. 点一下这个开关。首次安装后请至少打开一次。
+先点「选择系统数字助理」，在 Android 里选好应用。返回面板，点「在手机上设置」。如果没有这个按钮，请查看[支持范围](Compatibility.md)。
 
-![从控制中心打开面板，查看默认助理和长按设置](images/panel.svg)
+## 连接 Shizuku
 
-想换助理时，点「选择系统数字助理」，在系统设置里选好，再回到面板。
+1. 安装 [Shizuku](https://shizuku.rikka.app/zh-hans/)，按[官方指南](https://shizuku.rikka.app/zh-hans/guide/setup/)启动 ADB 模式。已显示「正在运行」就可以直接继续。
+2. 回到 AssistKeep，点「授权 Shizuku」，在弹窗中允许。首次授权后，应用会自动检查连接。之前已经授权过，点「检查连接」即可。
+3. 如果显示「未连接」，点「打开 Shizuku」确认服务状态。手机重启后可能要重新启动 Shizuku。若曾拒绝授权，可在 Shizuku 的应用管理里重新允许。
 
-看到「小布电源键唤醒」时，可以同时查看 Android 默认助理和小布按键。如果电脑已经[开启本地转接](OPPO.md)，关掉「允许长按唤起助理」即可暂停响应。要退出辅助程序、恢复原按键，请用电脑执行停止命令。
+无线调试一行仅显示系统状态。打开无线调试本身不会授予 AssistKeep 权限。AssistKeep 不发配对通知，也无需填写端口。若系统隐藏了无线调试状态，以 Shizuku 连接检查结果为准。
 
-如果手机没有显示开关，也可以在电脑上打开已安装的面板。
+不使用 Shizuku 时，可以改用[电脑工具](Start.md)。
 
-```sh
-python3 tools/assistkeep.py panel
-```
+## 启用长按
 
-还没安装时，也可以把 APK 放在电脑工具的解压目录，连接手机后执行以下两行。
+检查连接只确认授权，不会调整按键。核对面板上的助理名称，点「启用长按唤醒」，看完提示后确认。收起浮层，息屏再解锁，试第二次长按。完成后可以关掉无线调试。
 
-```sh
-adb install -r --user 0 AssistKeep.apk
-python3 tools/assistkeep.py panel
-```
+- **荣耀**会停用当前用户的 YOYO。可选的「同时授权开机和更新后修复助理设置」会授予系统设置写入权限。以后可以在面板关闭自动修复，关闭开关不会撤回权限。系统更新若重新启用 YOYO，需要再次手动启用长按。
+- **OPPO**会保留小布，暂停它的电源键唤醒并启动本机辅助程序。重启后再点一次启用。点「停止并恢复原按键」可还原手机端保存的小布开关。若用电脑启动，请用[原电脑工具](OPPO.md)恢复。
 
-## 面板里有「异常通知」时
+想换助理，回到系统的「默认数字助理」重新选。选择「无」或不支持语音交互的应用时，AssistKeep 不会自动选择其他应用。
 
-在手机的应用管理中找到「长按助理检查」，允许通知和自启动。收到开机完成或本应用更新事件时，它会检查一次。系统限制自启动、强行停止应用或关闭通知，都可能让提醒无法出现。
+## 可选的电脑命令
 
-| 面板显示 | 下一步 |
-| --- | --- |
-| 配置正常 | 解锁后实测两次长按 |
-| 需重新停用 YOYO | [连接电脑](Start.md)，按终端提示修复 |
-| 请检查默认数字助理 | 在系统设置重新选择，回到面板检查 |
-| 需要设置写入权限 | 可以继续用电脑修复，也可阅读下方可选授权 |
-
-## 面板里有「允许修复助理设置」时
-
-只想看状态或接收提醒，就跳过这一步。没有这个开关也不用授权。
-
-`WRITE_SECURE_SETTINGS` 能修改多项系统设置，权限范围较大。了解[权限说明](../SECURITY.md)并信任安装的版本后，才考虑用自己的电脑授权。
+已经连好 ADB 时，可以用 `python3 tools/assistkeep.py panel` 打开已安装的面板。需要授权荣耀自动修复时，也可以手动运行以下命令。
 
 ```sh
 adb shell pm grant --user 0 dev.assistkeep.guard android.permission.WRITE_SECURE_SETTINGS
-python3 tools/assistkeep.py panel
 ```
 
-授权后默认开启「允许修复助理设置」。系统升级后，如果只是长按设置变了，面板可以尝试恢复。如果系统重新启用了 YOYO，需要再用电脑处理。
-
-要暂停自动修复，关掉面板里的开关。要撤回系统权限，再执行下面这行。
-
-```sh
-adb shell pm revoke --user 0 dev.assistkeep.guard android.permission.WRITE_SECURE_SETTINGS
-```
+这项权限可修改多项系统设置。授权前请阅读[权限说明](../SECURITY.md)，撤销方法见[恢复指南](Recovery.md)。

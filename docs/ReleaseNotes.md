@@ -1,9 +1,11 @@
-长按电源键，唤起你选的数字助理。
+[**下载手机版 APK**](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.3.0/AssistKeep.apk)　·　[下载源码和电脑工具 ZIP](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.3.0/AssistKeep.zip)
 
-[**下载 APK**](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.2.0/AssistKeep.apk)　·　[**下载源码和电脑工具**](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.2.0/AssistKeep.zip)
+部分荣耀和 OPPO 手机可以通过 Shizuku 设置长按电源键。也可以继续用电脑工具。
 
-- **长按总是打开小布？** 部分 ColorOS 手机现在可以用电脑开启本地转接。小布照常保留，长按改用系统默认助理。
-- **想换个助理？** 在面板点「选择系统数字助理」，选好就能切换。选「无」时不会唤起上一次的应用。
-- **想恢复原来的按键？** 可以在手机上暂停响应，或用电脑停止并还原。
+1. 启动 Shizuku 的 ADB 服务。安装 AssistKeep，在控制中心添加「长按助理检查」。
+2. 点「在手机上设置」，授权 Shizuku，等连接检查完成。
+3. 确认助理名称，点「启用长按唤醒」。
 
-安装 APK 后，在控制中心添加「长按助理检查」。OPPO 转接还需要 ZIP 里的电脑工具，手机重启后需重新启动。[查看设置步骤](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.2.0/docs/OPPO.md)
+荣耀会停用 YOYO。OPPO 保留小布，重启后需重新启用。以后想换助理，直接在系统设置里选。
+
+[手机设置步骤](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.3.0/docs/Panel.md) · [支持范围](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.3.0/docs/Compatibility.md) · [English](https://github.com/zaoyichi-wq/AssistKeep/blob/v1.3.0/docs/English.md)

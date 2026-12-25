@@ -54,7 +54,9 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(entries[0].attrib[NS+"permission"],"android.permission.DUMP")
         self.assertFalse(entries[0].findall("intent-filter"))
         permissions={x.attrib[NS+"name"] for x in xml.findall("uses-permission")}
-        for name in ("DUMP","READ_LOGS","INTERNET","RECORD_AUDIO","SYSTEM_ALERT_WINDOW"):
+        self.assertNotIn("android.permission.INTERNET",permissions)
+        self.assertIn("moe.shizuku.manager.permission.API_V23",permissions)
+        for name in ("DUMP","READ_LOGS","RECORD_AUDIO","SYSTEM_ALERT_WINDOW"):
             self.assertNotIn("android.permission."+name,permissions)
         self.assertFalse(any(x.attrib.get(NS+"name")=="android.intent.category.LAUNCHER"
                              for x in xml.iter("category")))

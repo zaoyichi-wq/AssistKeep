@@ -13,6 +13,12 @@ import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 NS="{http://schemas.android.com/apk/res/android}"
 FILES="""
+NOTICE.txt tools/deps.lock tools/deps.py tools/mobile.sh tests/test_mobile.py
+licenses/Shizuku-API.txt
+app/src/dev/assistkeep/guard/Mobile.java
+app/src/dev/assistkeep/guard/SetupActivity.java
+app/src/dev/assistkeep/guard/ShellService.java
+app/src/dev/assistkeep/guard/ShizukuLink.java
 README.md LICENSE SECURITY.md CHANGELOG.md CONTRIBUTING.md
 docs/Compatibility.md docs/Brands.md docs/English.md docs/Recovery.md docs/Release.md docs/ReleaseNotes.md
 docs/Start.md docs/Panel.md docs/OPPO.md docs/images/assistkeep.svg docs/images/choose.svg docs/images/panel.svg
@@ -46,6 +52,7 @@ def check_apk(apk,version):
         raise SystemExit("Unexpected launcher activity.")
     permissions=set(re.findall(r"^uses-permission[^:]*: name='([^']+)'",info,re.M))
     allowed={"android.permission."+k for k in ("WRITE_SECURE_SETTINGS","RECEIVE_BOOT_COMPLETED","POST_NOTIFICATIONS")}
+    allowed.add("moe.shizuku.manager.permission.API_V23")
     if permissions!=allowed:
         raise SystemExit("Unexpected manifest permissions.")
     for line in cert.splitlines():

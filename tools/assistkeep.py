@@ -549,7 +549,7 @@ class ColorOS:
     private = ('[ ! -L '+HELPER+' ] && [ "$(stat -c %u:%a '+HELPER+')" = 2000:700 ]')
     # Reading status never creates a directory, starts a process or writes a setting.
     check = ('if [ ! -e '+HELPER+' ]; then echo stopped; elif ! ( '+private+' ); then echo unknown; '
-             'else cd '+HELPER+' || exit 1; if [ -L lock ]; then echo unknown; '
+             'else cd '+HELPER+' || exit 1; if [ -e mobile ] || [ -L mobile ] || [ -L lock ]; then echo unknown; '
              'elif [ ! -e lock ] || flock -n -s 0 <lock; then echo stopped; '
              'elif [ -f ready ] && [ ! -f stop ]; then echo running; else echo changing; fi; fi')
 
@@ -566,9 +566,9 @@ class ColorOS:
 
     def apk(self):
         name=PRESS.split("/")[0]
-        if "package:"+name+" versionCode:10200" not in self.b.shell(
+        if "package:"+name+" versionCode:10302" not in self.b.shell(
                 "pm list packages --show-versioncode --user 0 "+name).splitlines():
-            raise Stop("请先在手机安装配套的 AssistKeep 1.2.0 APK。")
+            raise Stop("请先在手机安装配套的 AssistKeep 1.3.0 APK。")
         if PRESS not in self.b.shell("cmd package resolve-activity --brief --user 0 -n "+PRESS).splitlines():
             raise Stop("未找到本版长按入口，检查手机应用是否启用。")
         path=self.b.shell("pm path --user 0 "+name)

@@ -144,9 +144,9 @@ final class Guard {
             case OK: return "长按电源键，打开你选的助理。想换一个，随时可以在系统设置里切换。";
             case VERIFY: return "长按电源键试一下。如果打开的应用不对，请检查快捷操作。";
             case REVIEW: return "先选好默认助理，再到系统设置查看电源键的快捷操作。";
-            case ADB: return "YOYO 已启用，可能会接管电源键。如需停用，请用电脑工具修复。";
+            case ADB: return "YOYO 已启用，可能会接管电源键。如需停用，请点「在手机上设置」。";
             case REPAIR: return "只恢复本机的三项助理设置。若复查仍异常，请使用电脑工具。";
-            case PERMISSION: return "可以用电脑工具一次性修复，或由本人通过 ADB 授权写入设置。";
+            case PERMISSION: return "点「在手机上设置」选择授权方式，也可以使用电脑工具。";
             case SELECT: return "请在系统设置里选一个支持语音交互的应用。";
             case CHECK: return "检测到不熟悉的按键设置。为保留你的选择，工具没有覆盖它们。";
             default: return "未确认机型、系统版本或助理组件。已暂停写入，请用电脑工具检查。";

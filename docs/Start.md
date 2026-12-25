@@ -11,7 +11,7 @@
 3. 下载 Google 的 [Android 平台工具](https://developer.android.com/tools/releases/platform-tools)。解压后，把整个 `platform-tools` 文件夹放到 `tools` 旁边。电脑已有可用的 `adb` 可以跳过这一步。
 
 ```text
-AssistKeep-v1.2.0/
+AssistKeep-v1.3.0/
 ├── README.md
 ├── tools/
 │   └── assistkeep.py

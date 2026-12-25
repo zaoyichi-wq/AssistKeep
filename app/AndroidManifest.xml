@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="dev.assistkeep.guard" android:versionCode="10200" android:versionName="1.2.0">
+    package="dev.assistkeep.guard" android:versionCode="10302" android:versionName="1.3.0">
   <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+  <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
   <queries>
+    <package android:name="moe.shizuku.privileged.api"/>
     <package android:name="com.hihonor.magicvoice"/>
     <intent>
       <action android:name="android.service.voice.VoiceInteractionService"/>
@@ -13,6 +15,10 @@
   </queries>
   <application android:allowBackup="false" android:usesCleartextTraffic="false"
       android:label="@string/app" android:icon="@drawable/logo" android:theme="@style/AppTheme">
+    <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true"/>
+    <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="dev.assistkeep.guard.shizuku"
+        android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
+    <activity android:name=".SetupActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
     <activity android:name=".LongPressActivity" android:exported="true"
         android:permission="android.permission.DUMP" android:excludeFromRecents="true"
         android:taskAffinity="dev.assistkeep.guard.press" android:launchMode="singleTask"

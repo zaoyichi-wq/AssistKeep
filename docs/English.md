@@ -2,136 +2,43 @@
 
 [简体中文](../README.md) · English
 
-On some Android phones, holding the power button opens the built-in assistant even after you choose ChatGPT or Claude as your default. On others, the shortcut works until you lock and unlock the phone.
+You picked a default assistant in Android Settings, but holding the power button still opens the phone’s built-in assistant. Sometimes the shortcut works until you lock and unlock the phone.
 
-AssistKeep checks which voice service Android is using and whether the power button has a separate shortcut. On supported phones, you can set the button to open whichever assistant you choose in Android Settings. No root access is required.
+AssistKeep helps the power button follow your Android default. To switch assistants later, change your selection in Settings.
 
-AssistKeep supports HONOR, Xiaomi, Redmi, POCO, OPPO, vivo, and iQOO. Available features vary by model and software version.
+[**Download the APK**](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk) · [Download the source and desktop tools](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.zip)
 
-## Downloads
+## Set up on your phone
 
-**You need a computer to change the power button shortcut.** Installing the Android app alone leaves the shortcut unchanged.
+Select a compatible assistant in Android Settings. Lock and unlock the phone, then hold the power button. If the shortcut already works, you can stop here.
 
-| Download | What it does |
-| --- | --- |
-| [Command-line tool and source code](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.zip) | Check, change, or restore the shortcut from a computer. You can run the tool straight from the extracted folder. |
-| [Android app](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk) | View your settings and switch assistants on Android 13 or later. Required for the ColorOS helper. |
+On supported HONOR and OPPO phones, you can finish setup without a computer or root access. Installing the APK alone leaves your shortcuts unchanged. The app interface is in Chinese.
 
-The app and command-line messages are in Simplified Chinese. The command names below match the ones shown in the terminal.
+1. Start [Shizuku in ADB mode](https://shizuku.rikka.app/guide/setup/). Confirm that the service is running.
+2. Install the AssistKeep APK. Edit Quick Settings and add **长按助理检查** (Assistant check). There is no launcher icon.
+3. Tap the tile, then **在手机上设置** (Set up on this phone). Tap **授权 Shizuku** and grant access. AssistKeep checks the connection automatically.
+4. Verify the assistant name, tap **启用长按唤醒** (Enable long press) and confirm. Test the button while unlocked.
 
-## Set up the power button
+AssistKeep only displays the Wireless debugging status. It has no pairing screen and requires no network permission. If you prefer to skip Shizuku, use the desktop tools below.
 
-### 1. Choose an assistant
+## Compatibility
 
-Open Android Settings, search for **Digital assistant**, and select the app you want to use.
+- **HONOR** — On supported versions, setup disables YOYO for the primary user. Some voice, translation and AI key features may stop working. If a system update restores YOYO, repeat setup.
+- **OPPO** — On supported ColorOS versions, the local helper handles long presses while unlocked. Start it again after a reboot. Use the same tool to stop it and restore your previous shortcut.
+- **Xiaomi, Redmi, POCO, vivo, iQOO and other OPPO models** — Check shortcut settings. Some phones also support a reversible desktop trial.
 
-With the phone unlocked, press and hold the power button. Dismiss the assistant, lock and unlock the phone, then try again. If your chosen assistant opens both times, you're done.
+Android 13 or later is required. Features depend on the [model and OS version](Compatibility.md). Uninstalling the app does not restore system settings.
 
-### 2. Check the shortcut from a computer
+## Desktop tools and builds
 
-1. Install [Python 3.9 or later](https://www.python.org/downloads/) and [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools). Make sure you can run `adb version` in a terminal.
-2. Enable **USB debugging** in Developer options. Connect your unlocked phone with a USB data cable and approve the connection on the phone. You can also use [wireless debugging](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi).
-3. Extract `AssistKeep.zip` and open a terminal in the folder containing `README.md` and `tools`. Run the following command to check the connection.
+Extract the ZIP. Install Python 3.9 or newer and Android Platform Tools. Authorize your phone, then run `python3 tools/assistkeep.py check` from the extracted folder. This command only reads settings.
 
-```sh
-adb devices
-```
-
-If you see `unauthorized`, unlock the phone and approve the USB debugging prompt. Once the status changes to `device`, run the check below. On Windows, you can replace `python3` with `py`.
-
-```sh
-python3 tools/assistkeep.py check
-```
-
-This command reads your settings without changing them. It checks your selected assistant, the active voice service, and the power button shortcut.
-
-### 3. Follow the recommendation for your phone
-
-Use only the option suggested by `check`. If no command is suggested, reselect your assistant in Android Settings and check the phone's power button or gesture settings.
-
-<details>
-<summary><strong>repair</strong> · Restore the default assistant shortcut on HONOR</summary>
-
-Save the original values printed by `check` and make sure you have another way to open the power menu. The repair disables YOYO for the primary user. This can affect voice commands, translation, and the AI key. YOYO may stay disabled even if a later step fails.
-
-```sh
-python3 tools/assistkeep.py repair --apply
-```
-
-To undo the change, turn off automatic repair in the app if enabled. Use only the commands that match the original values you saved.
-
-| Original value | Restore command |
-| --- | --- |
-| YOYO was in its default state (`0`) | `adb shell pm default-state --user 0 com.hihonor.magicvoice` |
-| YOYO was enabled (`1`) | `adb shell pm enable --user 0 com.hihonor.magicvoice` |
-| YOYO shortcut was `power` | `adb shell settings --user 0 put secure invoke_hivoice_keypress_type power` |
-| YOYO shortcut was unset (`null`) | `adb shell settings --user 0 delete secure invoke_hivoice_keypress_type` |
-| Long press was `4` | `adb shell settings put global power_button_long_press 4` |
-| Long press was unset (`null`) | `adb shell settings delete global power_button_long_press` |
-
-If YOYO was already disabled (`3`), leave it disabled. If you didn't save the original values, use the phone's settings to choose your preferred shortcut.
-
-</details>
-
-<details>
-<summary><strong>oppo-start</strong> · Open your chosen assistant instead of Xiaobu on ColorOS</summary>
-
-Install the APK from the same release as the command-line tool. Dismiss any open assistant window, then run this command.
-
-```sh
-python3 tools/assistkeep.py oppo-start --apply
-```
-
-This saves the original shortcut in `../assistkeep-oppo.json` and turns off Xiaobu's power button shortcut. Xiaobu stays installed. A local helper runs under the ADB shell account and listens for the system's power button long-press event. It asks Android to show the selected assistant only while the phone is unlocked.
-
-Keep the backup. **Restart the helper from your computer after each reboot.** To stop it and restore the original shortcut, run the following command from the same folder before updating or uninstalling the app.
-
-```sh
-python3 tools/assistkeep.py oppo-stop --apply
-```
-
-</details>
-
-<details>
-<summary><strong>try-power</strong> · Test Android's standard power button shortcut</summary>
-
-This changes the shortcut for all users on the phone. First confirm that you can open the power menu another way.
-
-```sh
-python3 tools/assistkeep.py try-power --apply --backup ../assistkeep-power.json
-```
-
-Type `MENU` to begin. Test the shortcut twice, locking and unlocking the phone between attempts. Type `KEEP` only if the assistant opens both times and you can still reach the power menu. Press Enter instead to restore the previous setting.
-
-To undo the change later, use the same phone, firmware, and backup file.
-
-```sh
-python3 tools/assistkeep.py restore-power --apply --backup ../assistkeep-power.json
-```
-
-</details>
-
-After making a change, repeat the two checks in step 1. Uninstalling the APK does not restore the original shortcut.
-
-## Open the app or switch assistants
-
-AssistKeep has no launcher icon. Swipe down to open Quick Settings, tap **Edit**, and add the assistant shortcut tile. If you can't find the tile, connect your phone and open the app from the extracted folder.
-
-```sh
-python3 tools/assistkeep.py panel
-```
-
-To switch assistants, choose a different app under **Digital assistant** in Android Settings. If you select **None**, AssistKeep won't switch back to your previous assistant.
-
-## Build the APK from source
-
-Skip this section if you downloaded the signed APK. On macOS or Linux, install JDK 17, Android SDK Platform 36, and Android SDK Build-Tools 36.0.0. From the project root, run the following commands with your local SDK path.
+To build on macOS or Linux, install JDK 17, Python 3.9+, curl, Android SDK Platform 36 and Build-Tools 36.0.0.
 
 ```sh
 export ANDROID_SDK_ROOT=/path/to/Android/sdk
+./tools/test.sh
 ./tools/build.sh
 ```
 
-The build produces `build/AssistKeep-unsigned.apk`. [Sign the APK](https://developer.android.com/tools/apksigner) before installing it.
-
-[Releases](https://github.com/zaoyichi-wq/AssistKeep/releases) · [Report an issue](https://github.com/zaoyichi-wq/AssistKeep/issues) · [MIT license](../LICENSE)
+The first build downloads checksum-pinned dependencies. Sign `build/AssistKeep-unsigned.apk` before installing it. See the [build guide](Release.md) and [third-party notices](../NOTICE.txt).

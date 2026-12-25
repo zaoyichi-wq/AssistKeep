@@ -64,6 +64,9 @@ public final class StatusActivity extends Activity {
             Toast.makeText(this,"请从系统设置打开对应页面",Toast.LENGTH_LONG).show();
         }
     }
+    private void setupButton(){
+        action("在手机上设置",true,v->launch(new Intent(this,SetupActivity.class)));
+    }
     private void chooseAssistant() {
         try { startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); }
         catch(ActivityNotFoundException | SecurityException e) {
@@ -92,7 +95,7 @@ public final class StatusActivity extends Activity {
                 "在设置里搜索「按键唤醒」，查看电源键的快捷操作。";
             text(guide,help,15,INK,false,8);
             if(s.colorKey) {
-                text(guide,"首次使用和手机重启后，在电脑运行 oppo-start。想恢复原来的按键，运行 oppo-stop。",14,GREY,false,8);
+                text(guide,"点「在手机上设置」启动或停止辅助程序。重启后需重新启用。",14,GREY,false,8);
                 Switch toggle=new Switch(this);
                 toggle.setText("允许长按唤起助理"); toggle.setTextSize(16); toggle.setTextColor(INK);
                 toggle.setMinHeight(dp(52)); toggle.setFilterTouchesWhenObscured(true);
@@ -102,8 +105,9 @@ public final class StatusActivity extends Activity {
                     render();
                 });
                 guide.addView(toggle,new LinearLayout.LayoutParams(-1,-2));
-                text(guide,"这个开关只控制面板是否响应，不能启动或停止电脑开启的辅助程序。",13,GREY,false,3);
+                text(guide,"这个开关只控制面板是否响应，不负责启动或停止辅助程序。",13,GREY,false,3);
             } else text(guide,"此面板只查看设置。需要调整时可以连接电脑。",14,GREY,false,8);
+            if(s.colorKey) setupButton();
             action("选择系统数字助理",true,v->chooseAssistant());
             action("打开系统设置",false,v->launch(new Intent(Settings.ACTION_SETTINGS)));
             action("重新检查",false,v->render());
@@ -115,6 +119,10 @@ public final class StatusActivity extends Activity {
     }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Remove development-build pairing data on upgrade. No wireless client remains.
+        new android.util.AtomicFile(new java.io.File(getNoBackupFilesDir(),"local-adb")).delete();
+        Guard.prefs(this).edit().remove("connectPort").remove("pairResult").apply();
+        getSystemService(NotificationManager.class).deleteNotificationChannel("local_pair");
         ScrollView scroll=new ScrollView(this);
         scroll.setFillViewport(true);
         root=new LinearLayout(this);
@@ -137,7 +145,7 @@ public final class StatusActivity extends Activity {
         Policy.State state=s.state();
         boolean ok=state==Policy.State.OK;
         String unknown="未确认";
-        text(root,"ASSISTKEEP     /     1.2.0",12,GREEN,true,0).setLetterSpacing(.11f);
+        text(root,"ASSISTKEEP     /     1.3.0",12,GREEN,true,0).setLetterSpacing(.11f);
         text(root,"长按电源键",28,INK,true,7);
         LinearLayout summary=box(ok?0xffd9f3e8:0xffffeed5,18,18);
         String title=Guard.label(state), note=Guard.advice(state);
@@ -148,7 +156,7 @@ public final class StatusActivity extends Activity {
             } else if("0".equals(s.oppoWake)) {
                 boolean allowed=Guard.prefs(this).getBoolean("allowPress",true);
                 title=allowed?"小布按键已关闭":"已暂停长按唤醒";
-                note=allowed?"请解锁后长按试一下。没反应时，用电脑检查辅助程序是否在运行。":
+                note=allowed?"请解锁后长按试一下。没反应时，请检查辅助程序是否在运行。":
                     "重新打开下方开关即可允许响应。切换默认助理无需重装。";
             }
         }
@@ -166,6 +174,7 @@ public final class StatusActivity extends Activity {
         row(card,"语音服务",matched?"与选择一致":s.voice!=null && s.voice.startsWith(Policy.YO+"/")?"YOYO":unknown,matched);
         row(card,"YOYO 智能体",s.disabled?"已停用":s.unknown||!s.systemYoyo?unknown:"未由用户停用",s.disabled);
         row(card,"异常通知",Guard.alerts(this)?"已允许":"未允许",Guard.alerts(this));
+        setupButton();
         SharedPreferences prefs=Guard.prefs(this);
         boolean w=s.writable;
         LinearLayout setup=box(Color.WHITE,16,14);
@@ -178,8 +187,8 @@ public final class StatusActivity extends Activity {
             Toast.makeText(this,value?"已开启设置修复":"仅检查并提醒",Toast.LENGTH_SHORT).show();
         });
         setup.addView(toggle,new LinearLayout.LayoutParams(-1,-2));
-        text(setup,w?"开启后，开机或面板更新时会检查并尝试恢复长按设置。":"目前只检查设置。如需自动修复，请先通过 ADB 授权。",14,GREY,false,4);
-        if (w) text(setup,"面板无法停用其他应用。关闭开关后，ADB 授予的权限仍会保留。",13,GREY,false,7);
+        text(setup,w?"开启后，开机或面板更新时会检查并尝试恢复长按设置。":"目前只检查设置。如需自动修复，请点「在手机上设置」进行授权。",14,GREY,false,4);
+        if (w) text(setup,"自动修复不会停用其他应用。关闭开关后，已授予的权限仍会保留。",13,GREY,false,7);
         if(prefs.contains("when")){
             String last=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(new Date(prefs.getLong("when",0)));
             text(root,last+"   "+prefs.getString("last",""),12,GREY,false,12);

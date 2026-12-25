@@ -1,0 +1,4 @@
+AssistKeep is distributed under the MIT license.
+Shizuku API 13.1.5 (api, provider, aidl, shared) is distributed under the MIT license.
+Copyright (c) 2021 RikkaW. See licenses/Shizuku-API.txt.
+https://github.com/RikkaApps/Shizuku-API

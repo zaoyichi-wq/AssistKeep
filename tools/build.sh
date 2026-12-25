@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# API 36 + JDK 17. The repository never downloads dependencies or signing keys.
+# API 36 + JDK 17. Pinned dependency cache, optional offline builds.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
@@ -14,19 +14,23 @@ trap 'rm -rf -- "$tmp"' EXIT
 test -r "$jar" && test -x "$bt/aapt2" && test -r "$bt/lib/d8.jar" || {
   echo "Set ANDROID_SDK_ROOT or ANDROID_JAR and BUILD_TOOLS. See README.md." >&2; exit 1; }
 mkdir -p "$tmp/classes"
+python3 tools/deps.py "$tmp" "${DEPS_DIR:-$out/deps}"
 "$bt/aapt2" compile --dir app/res -o "$tmp/res.zip"
 "$bt/aapt2" link -I "$jar" --manifest app/AndroidManifest.xml --java "$tmp/gen" -o "$tmp/raw.apk" "$tmp/res.zip"
-javac -encoding UTF-8 -g:none --release 8 -classpath "$jar" -d "$tmp/classes" \
-    "$tmp/gen/dev/assistkeep/guard/R.java" app/src/dev/assistkeep/guard/*.java
+javac -encoding UTF-8 -g:none --release 8 -classpath "$jar:$tmp/lib/*" -d "$tmp/classes" \
+    "$tmp/MobileScript.java" "$tmp/gen/dev/assistkeep/guard/R.java" app/src/dev/assistkeep/guard/*.java
 java -cp "$bt/lib/d8.jar" com.android.tools.r8.D8 --min-api 33 --lib "$jar" \
-    --output "$tmp" "$tmp"/classes/dev/assistkeep/guard/*.class
+    --output "$tmp" "$tmp"/lib/*.jar "$tmp"/classes/dev/assistkeep/guard/*.class
 python3 - "$tmp" <<'PY'
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 import sys
 t = Path(sys.argv[1])
 with ZipFile(t/'raw.apk','a') as z:
-    z.writestr(ZipInfo('classes.dex',(2009,1,1,0,0,0)),(t/'classes.dex').read_bytes(),ZIP_STORED)
+    for f in sorted(t.glob('classes*.dex')):
+        z.writestr(ZipInfo(f.name,(2009,1,1,0,0,0)),f.read_bytes(),ZIP_STORED)
+    for f in sorted(Path('licenses').glob('*.txt'))+[Path('NOTICE.txt')]:
+        z.writestr(ZipInfo('assets/'+str(f),(2009,1,1,0,0,0)),f.read_bytes(),8)
 PY
 "$bt/zipalign" -f 4 "$tmp/raw.apk" "$tmp/aligned.apk"
 if [[ -z ${KEYSTORE:-} && -z ${PASSFILE:-} ]]; then

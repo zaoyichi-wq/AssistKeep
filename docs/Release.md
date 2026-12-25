@@ -24,6 +24,8 @@ export ANDROID_SDK_ROOT=/path/to/Android/sdk
 
 也可分别提供 `ANDROID_JAR` 和 `BUILD_TOOLS`。后者应包含 aapt2、zipalign、lib/d8.jar 和 lib/apksigner.jar。无密钥模式只输出未签名 APK。系统中需有 JDK 的 java 和 javac 命令。
 
+首次构建需要 curl。脚本从 Maven Central 下载[依赖清单](../tools/deps.lock)中的 Shizuku API 组件，每次都核对 SHA-256。默认缓存为 `build/deps`，可用 `DEPS_DIR` 指定目录。已有缓存时可用 `OFFLINE=1 ./tools/build.sh` 离线构建。[第三方许可](../NOTICE.txt)随 APK 和源码分发。
+
 ## 2. 签名
 
 已有同包名发行密钥时继续使用它，**不要重新生成**。若是独立分支首次发行，可将下列路径改为仓库外的私人目录，运行一次密钥生成命令。输入强口令，确保两次输入一致。
