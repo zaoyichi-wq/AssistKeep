@@ -231,6 +231,15 @@ TEST = """
         c.prefs.store.put("repair",false);
         send(c,UPDATE);
         check(c.r.writes.isEmpty());
+        // A one-time restore must not turn on automatic changes or apply a stale selection.
+        Policy.Snapshot before=Guard.inspect(c);
+        c.r.values.put("assistant",B);
+        check(!Guard.restoreOnce(c,before) && c.r.writes.isEmpty());
+        c.r.values.put("assistant",A);
+        check(Guard.restoreOnce(c,Guard.inspect(c)) && !Guard.auto(c));
+        check(c.r.writes.size()==1 && c.r.values.get(VOICE).equals(A));
+        c.r.writes.clear();
+        c.r.values.put(VOICE,B);
         c.prefs.store.put("repair",true);
         c.r.values.remove("power_button_long_press");
         c.r.switchAfterWrite=B;

@@ -27,7 +27,7 @@ tests/PolicyTest.java tests/test_bridge.py tests/test_receiver.py tests/test_bra
 tests/test_coloros.py tests/test_relay.py
 app/AndroidManifest.xml app/res/drawable/logo.xml app/res/drawable/tile.xml app/res/values/app.xml
 app/src/dev/assistkeep/guard/AssistTile.java app/src/dev/assistkeep/guard/CheckReceiver.java
-app/src/dev/assistkeep/guard/Guard.java app/src/dev/assistkeep/guard/Policy.java
+app/src/dev/assistkeep/guard/Guard.java app/src/dev/assistkeep/guard/Policy.java app/src/dev/assistkeep/guard/PanelPlan.java
 app/src/dev/assistkeep/guard/StatusActivity.java app/src/dev/assistkeep/guard/LongPressActivity.java
 """.split()
 

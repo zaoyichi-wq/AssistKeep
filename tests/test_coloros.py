@@ -38,7 +38,7 @@ class ColorPhone(Android):
         if cmd=="pm list packages -s --user 0 "+OPPO_APP:
             return "package:"+OPPO_APP if self.speech else ""
         if cmd.startswith("pm list packages --show-versioncode"):
-            return "package:dev.assistkeep.guard versionCode:10302" if self.app else ""
+            return "package:dev.assistkeep.guard versionCode:10310" if self.app else ""
         if cmd.startswith("cmd package resolve-activity"):
             return PRESS
         if cmd.startswith("pm path --user 0"):

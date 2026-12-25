@@ -34,9 +34,9 @@ final class Policy {
                 return "5".equals(power) && target.equals(voice) ? State.VERIFY : State.REVIEW;
             }
             if (!supported || !systemYoyo) return State.UNSUPPORTED;
-            if (!disabled) return State.ADB;
             if (!verified || target == null || !validTarget(target,selectedPackage)) return State.SELECT;
             if (!one(key,"power","none") || !one(power,"4","5")) return State.CHECK;
+            if (!disabled) return State.ADB;
             if ("none".equals(key) && "5".equals(power) && target.equals(voice)) return State.OK;
             return writable ? State.REPAIR : State.PERMISSION;
         }

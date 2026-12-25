@@ -56,7 +56,7 @@ class MobileTest(unittest.TestCase):
                         power_button_long_press='4',writes='').items():
             (self.root/k).write_text(v)
 
-    def execute(self,op='enable',target='sample.one/sample.one.Voice',**extra):
+    def execute(self,op='disable',target='sample.one/sample.one.Voice',**extra):
         env=dict(os.environ,SHELL_UID='2000',CURRENT='0',API='37')
         env.update(extra)
         output=subprocess.check_output(['/bin/sh','-c',self.body,'mobile',op,target],
@@ -81,12 +81,22 @@ class MobileTest(unittest.TestCase):
         (self.root/'role').write_text('sample.two')
         (self.root/'assistant').write_text('sample.two/.Voice')
         self.assertEqual(self.execute(),'AK_RESULT_CHANGED')
-        self.assertEqual(self.execute('repair','sample.two/sample.two.Voice'),'AK_RESULT_HONOR')
-        self.assertEqual(self.writes()[4:],['voice_interaction_service','grant'])
+        self.assertEqual(self.execute('fix','sample.two/sample.two.Voice'),'AK_RESULT_HONOR')
+        self.assertEqual(self.writes()[4:],['voice_interaction_service'])
+        self.assertEqual(self.execute('grant','sample.two/sample.two.Voice'),'AK_RESULT_GRANTED')
+        self.assertEqual(self.writes()[5:],['grant'])
         self.assertEqual((self.root/'voice_interaction_service').read_text().strip(),'sample.two/sample.two.Voice')
 
     def test_ambiguous_active_package(self):
         self.assertEqual(self.execute(DUPLICATE='yes'),'AK_RESULT_CHANGED')
+        self.assertEqual(self.writes(),[])
+
+    def test_fix_and_grant_cannot_disable(self):
+        for op in ('fix','grant','start_on','start_off','status','stop','enable','repair'):
+            self.assertNotIn(self.execute(op),('AK_RESULT_HONOR','AK_RESULT_GRANTED'))
+        self.assertEqual(self.writes(),[])
+        (self.root/'yoyo').write_text('3')
+        self.assertEqual(self.execute('grant'),'AK_RESULT_CHANGED')
         self.assertEqual(self.writes(),[])
 
     def test_race_after_yoyo(self):
@@ -132,6 +142,7 @@ getprop() {
  esac
 }
 stat() { echo 2000:700; }
+flock() { [ "$LOCKED" != yes ]; }
 pm() {
  if [ "$1" = path ]; then echo package:/data/app/guard/base.apk
  else echo package:com.heytap.speechassist; fi
@@ -154,13 +165,22 @@ set -f''',1)
                 speech_assist_power_wakeup='1',state='stopped').items():
             for d in (self.root,folder):
                 (d/k).write_text(v)
+        self.assertEqual(self.execute('status'),'AK_RESULT_IDLE')
+        self.assertFalse((folder/'relay.sh').exists())
         self.assertEqual(self.execute('stop'),'AK_RESULT_OTHER')
-        self.assertEqual(self.execute(),'AK_RESULT_OPPO')
+        self.assertEqual(self.execute('start_off'),'AK_RESULT_CHANGED')
+        self.assertEqual(self.execute('start_on'),'AK_RESULT_OPPO')
+        self.assertEqual(self.execute('status'),'AK_RESULT_SAVED')
+        (folder/'ready').touch()
+        (folder/'lock').touch()
+        self.assertEqual(self.execute('status',LOCKED='yes'),'AK_RESULT_RUNNING')
         self.assertEqual((folder/'relay.sh').read_bytes(),relay)
         self.assertEqual((folder/'speech_assist_power_wakeup').read_text().strip(),'0')
         (folder/'state').write_text('stopped')
-        self.assertEqual(self.execute(),'AK_RESULT_OPPO')
+        self.assertEqual(self.execute('start_off'),'AK_RESULT_OPPO')
         self.assertEqual(self.execute('stop'),'AK_RESULT_STOPPED')
         self.assertEqual((folder/'speech_assist_power_wakeup').read_text().strip(),'1')
-        self.assertEqual(self.execute(FAIL='yes'),'AK_RESULT_FAILED')
+        self.assertEqual(self.execute('status',LOCKED='yes'),'AK_RESULT_DESKTOP')
+        self.assertEqual(self.execute('status'),'AK_RESULT_IDLE')
+        self.assertEqual(self.execute('start_on',FAIL='yes'),'AK_RESULT_FAILED')
         self.assertEqual((folder/'speech_assist_power_wakeup').read_text().strip(),'1')

@@ -14,16 +14,17 @@ Select a compatible assistant in Android Settings. Lock and unlock the phone, th
 
 On supported HONOR and OPPO phones, you can finish setup without a computer or root access. Installing the APK alone leaves your shortcuts unchanged. The app interface is in Chinese.
 
-1. Start [Shizuku in ADB mode](https://shizuku.rikka.app/guide/setup/). Confirm that the service is running.
-2. Install the AssistKeep APK. Edit Quick Settings and add **长按助理检查** (Assistant check). There is no launcher icon.
-3. Tap the tile, then **在手机上设置** (Set up on this phone). Tap **授权 Shizuku** and grant access. AssistKeep checks the connection automatically.
-4. Verify the assistant name, tap **启用长按唤醒** (Enable long press) and confirm. Test the button while unlocked.
+1. Install the APK. Edit Quick Settings and add **长按助理检查** (Assistant check). Tap the tile to open the panel. There is no launcher icon.
+2. If the panel says **配置正常** (Configured), try holding the power button. To switch apps, tap **更换默认助理** (Change default assistant). The panel refreshes when you return.
+3. If a setting needs attention, follow the action shown for your phone. On HONOR, review the effects of disabling YOYO before you confirm. If YOYO is already disabled, you can restore the shortcut or sync the voice service separately. On OPPO, tap **查看长按转接状态** (View relay status) to check whether the helper is running before starting or stopping it.
 
-AssistKeep only displays the Wireless debugging status. It has no pairing screen and requires no network permission. If you prefer to skip Shizuku, use the desktop tools below.
+If prompted, start [Shizuku in ADB mode](https://shizuku.rikka.app/guide/setup/) and grant access. Granting access alone leaves the shortcut unchanged. AssistKeep only displays the Wireless debugging status. It has no pairing screen and requires no network permission.
+
+On HONOR, **自动恢复长按设置** (Automatically restore the shortcut) runs after a reboot or an AssistKeep update. When enabled, it tries to restore the shortcut and voice service to match your current assistant. When off, it checks settings and can notify you of changes. It never chooses an assistant or automatically disables YOYO. Turning it off leaves the system settings permission in place.
 
 ## Compatibility
 
-- **HONOR** — On supported versions, setup disables YOYO for the primary user. Some voice, translation and AI key features may stop working. If a system update restores YOYO, repeat setup.
+- **HONOR** — On supported versions, you can choose to disable YOYO for the primary user. Some voice, translation and AI key features may stop working. If a system update restores YOYO, repeat setup.
 - **OPPO** — On supported ColorOS versions, the local helper handles long presses while unlocked. Start it again after a reboot. Use the same tool to stop it and restore your previous shortcut.
 - **Xiaomi, Redmi, POCO, vivo, iQOO and other OPPO models** — Check shortcut settings. Some phones also support a reversible desktop trial.
 

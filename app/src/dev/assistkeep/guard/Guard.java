@@ -103,6 +103,9 @@ final class Guard {
         return inspect(c).state()==State.OK;
     }
 
+    static synchronized boolean restoreOnce(Context c,Snapshot previous) {
+        try { return repair(c,previous); } catch(RuntimeException denied) { return false; }
+    }
     static synchronized Snapshot run(Context c,String source,boolean requestRepair) {
         Snapshot s=inspect(c);
         if (s.family!=null || !"HONOR".equalsIgnoreCase(Build.MANUFACTURER)
@@ -130,12 +133,12 @@ final class Guard {
             case OK: return "配置正常";
             case VERIFY: return "已设为默认助理";
             case REVIEW: return "请检查长按设置";
-            case ADB: return "需重新停用 YOYO";
-            case REPAIR: return "助理设置待修复";
-            case SELECT: return "请检查默认数字助理";
-            case PERMISSION: return "需要设置写入权限";
+            case ADB: return "YOYO 可能接管长按";
+            case REPAIR: return "长按设置有变化";
+            case SELECT: return "请选择可用的数字助理";
+            case PERMISSION: return "长按设置有变化";
             case UNSUPPORTED: return "当前设备暂不支持";
-            case CHECK: return "发现新的配置值";
+            case CHECK: return "长按已设为其他操作";
             default: return "未能读取完整配置";
         }
     }
@@ -143,13 +146,13 @@ final class Guard {
         switch(st) {
             case OK: return "长按电源键，打开你选的助理。想换一个，随时可以在系统设置里切换。";
             case VERIFY: return "长按电源键试一下。如果打开的应用不对，请检查快捷操作。";
-            case REVIEW: return "先选好默认助理，再到系统设置查看电源键的快捷操作。";
-            case ADB: return "YOYO 已启用，可能会接管电源键。如需停用，请点「在手机上设置」。";
-            case REPAIR: return "只恢复本机的三项助理设置。若复查仍异常，请使用电脑工具。";
-            case PERMISSION: return "点「在手机上设置」选择授权方式，也可以使用电脑工具。";
+            case REVIEW: return "请解锁后长按电源键，确认打开的是你选的助理。";
+            case ADB: return "打开面板查看停用 YOYO 对语音和翻译功能的影响。";
+            case REPAIR: return "打开面板查看哪些设置变了，确认后可以恢复。";
+            case PERMISSION: return "打开面板，使用 Shizuku 恢复长按设置。";
             case SELECT: return "请在系统设置里选一个支持语音交互的应用。";
-            case CHECK: return "检测到不熟悉的按键设置。为保留你的选择，工具没有覆盖它们。";
-            default: return "未确认机型、系统版本或助理组件。已暂停写入，请用电脑工具检查。";
+            case CHECK: return "请在系统设置里查看「长按电源键」。已保留当前操作。";
+            default: return "无法确认当前系统或助理服务，未更改设置。";
         }
     }
     static PendingIntent panel(Context c) {

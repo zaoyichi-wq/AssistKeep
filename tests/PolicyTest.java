@@ -32,7 +32,7 @@ public final class PolicyTest {
         b.disabled=false;
         ok(b.state()==State.ADB);
         b.target=null;
-        ok(b.state()==State.ADB);
+        ok(b.state()==State.SELECT);
         b.disabled=true; ok(b.state()==State.SELECT);
         b=sample(YO); ok(b.state()==State.SELECT);
         b=sample("test.two"); b.verified=false; ok(b.state()==State.SELECT);
@@ -69,6 +69,36 @@ public final class PolicyTest {
         color.unknown=false; color.oppoWake=null; ok(!color.canShow(true));
         color.oppoWake="0"; color.target=null; ok(!color.canShow(true));
         color.target=color.voice; color.colorKey=false; ok(!color.canShow(true));
+        Snapshot h=sample("test.first");
+        h.label="First";
+        ok(new PanelPlan(h).change==null && !new PanelPlan(h).offerGrant());
+        h.writable=false;
+        ok(new PanelPlan(h).change==null && new PanelPlan(h).offerGrant());
+        h.voice=null;
+        PanelPlan fix=new PanelPlan(h);
+        ok(fix.change==PanelPlan.Task.FIX && !fix.offerGrant());
+        ok(!fix.changes(fix.change).contains("YOYO") && !fix.changes(fix.change).contains("小布"));
+        Snapshot fresh=sample("test.first");
+        fresh.voice=null;fresh.disabled=false;
+        ok(!fix.stillValid(PanelPlan.Task.FIX,fresh));
+        ok(new PanelPlan(fresh).change==PanelPlan.Task.DISABLE);
+        fresh.verified=false;
+        ok(new PanelPlan(fresh).change==null);
+        fresh=sample("test.first");fresh.family="OPPO";fresh.label="First";
+        fresh.colorKey=true;fresh.oppoWake="1";
+        PanelPlan start=new PanelPlan(fresh);
+        ok(!start.honor && start.change==PanelPlan.Task.START_ON);
+        ok(!start.changes(start.change).contains("YOYO") && start.changes(start.change).contains("保留小布"));
+        fresh.oppoWake="0";
+        ok(new PanelPlan(fresh).change==PanelPlan.Task.START_OFF);
+        fresh.verified=false;
+        ok(new PanelPlan(fresh).change==null && new PanelPlan(fresh).permits(PanelPlan.Task.STOP));
+        fresh.verified=true;fresh.colorKey=false;
+        for(String maker:new String[]{"vivo","小米","OPPO"}){
+            fresh.family=maker;
+            PanelPlan onlyView=new PanelPlan(fresh);
+            ok(onlyView.change==null && !onlyView.offerGrant() && !onlyView.permits(PanelPlan.Task.STOP));
+        }
         System.out.println(count+" policy checks passed.");
     }
 }

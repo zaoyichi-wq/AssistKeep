@@ -14,7 +14,7 @@ final class ShizukuLink implements ServiceConnection {
         if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission()!=0 || Shizuku.getUid()!=2000)
             return "DENIED";
         Shizuku.UserServiceArgs args=new Shizuku.UserServiceArgs(new ComponentName(c,ShellService.class))
-            .daemon(false).processNameSuffix("mobile").version(10302);
+            .daemon(false).processNameSuffix("mobile").version(10310);
         Parcel in=Parcel.obtain(),out=Parcel.obtain();
         try{
             Shizuku.bindUserService(args,this);

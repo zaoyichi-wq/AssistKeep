@@ -566,9 +566,9 @@ class ColorOS:
 
     def apk(self):
         name=PRESS.split("/")[0]
-        if "package:"+name+" versionCode:10302" not in self.b.shell(
+        if "package:"+name+" versionCode:10310" not in self.b.shell(
                 "pm list packages --show-versioncode --user 0 "+name).splitlines():
-            raise Stop("请先在手机安装配套的 AssistKeep 1.3.0 APK。")
+            raise Stop("请先在手机安装配套的 AssistKeep 1.3.1 APK。")
         if PRESS not in self.b.shell("cmd package resolve-activity --brief --user 0 -n "+PRESS).splitlines():
             raise Stop("未找到本版长按入口，检查手机应用是否启用。")
         path=self.b.shell("pm path --user 0 "+name)

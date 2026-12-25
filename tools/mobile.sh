@@ -18,6 +18,26 @@ case "$(getprop ro.product.manufacturer):$(getprop ro.product.model)" in
         family=oppo ;;
     *) finish DEVICE ;;
 esac
+# Status must never create the relay directory, a lock file or a backup.
+dir=/data/local/tmp/assistkeep-coloros
+if [ "$op" = status ]; then
+    [ "$family" = oppo ] || finish DEVICE
+    [ ! -L "$dir" ] || finish DENIED
+    [ -e "$dir" ] || finish IDLE
+    [ "$(stat -c '%u:%a' "$dir")" = 2000:700 ] && cd "$dir" || finish DENIED
+    for f in mobile lock ready stop relay.sh; do [ ! -L "$f" ] || finish DENIED; done
+    if [ -f mobile ]; then
+        case "$(cat mobile)" in 0|1) ;; *) finish OTHER ;; esac
+        [ "$(sha256sum relay.sh | cut -d' ' -f1)" = RELAY_SHA256 ] || finish OTHER
+    fi
+    if [ ! -e lock ] || flock -n -s 0 <lock; then
+        [ ! -e mobile ] || finish SAVED
+        finish IDLE
+    fi
+    [ -f ready ] && [ ! -f stop ] || finish BUSY
+    [ -f mobile ] || finish DESKTOP
+    finish RUNNING
+fi
 [ "$op" != check ] || finish READY
 get() { settings --user 0 get "$1" "$2"; }
 full() {
@@ -37,7 +57,7 @@ put() {
     [ "$(get "$1" "$2")" = "$4" ] || finish DENIED
 }
 if [ "$op" != stop ]; then
-    case "$op" in enable|repair) ;; *) finish DENIED ;; esac
+    case "$family:$op" in honor:disable|honor:fix|honor:grant|oppo:start_on|oppo:start_off) ;; *) finish DENIED ;; esac
     same || finish CHANGED
     power=$(get global power_button_long_press)
     voice=$(get secure voice_interaction_service)
@@ -59,24 +79,26 @@ if [ "$family" = honor ]; then
     case "$power" in 4|5|null) ;; *) finish CHANGED ;; esac
     case "$(enabled)" in
         3) ;;
-        0|1) same || finish CHANGED
+        0|1) [ "$op" = disable ] && same || finish CHANGED
              pm disable-user --user 0 "$yo" >/dev/null || finish DENIED ;;
         *) finish CHANGED ;;
     esac
     [ "$(enabled)" = 3 ] || finish DENIED
+    if [ "$op" = grant ]; then
+        [ "$key" = none ] && [ "$power" = 5 ] && [ "$(full "$voice")" = "$target" ] && same || finish CHANGED
+        pm grant --user 0 "$app" android.permission.WRITE_SECURE_SETTINGS || finish DENIED
+        finish GRANTED
+    fi
     put secure invoke_hivoice_keypress_type "$key" none
     put global power_button_long_press "$power" 5
     if [ "$(full "$voice")" != "$target" ]; then
         put secure voice_interaction_service "$voice" "$target"
     fi
     same || finish CHANGED
-    if [ "$op" = repair ]; then
-        pm grant --user 0 "$app" android.permission.WRITE_SECURE_SETTINGS || finish DENIED
-    fi
     finish HONOR
 fi
 # Keep a separate record for mobile starts. Never take over a desktop session.
-dir=/data/local/tmp/assistkeep-coloros
+[ "$op" != stop ] || [ -f "$dir/mobile" ] || finish OTHER
 [ -e "$dir" ] || mkdir -m 700 "$dir" || finish DENIED
 [ ! -L "$dir" ] && [ "$(stat -c '%u:%a' "$dir")" = 2000:700 ] && cd "$dir" || finish DENIED
 for f in mobile lock ready stop relay.sh; do [ ! -L "$f" ] || finish DENIED; done
@@ -104,7 +126,7 @@ if [ "$op" = stop ]; then restore; finish STOPPED; fi
 case "$power" in 5|null) ;; *) finish CHANGED ;; esac
 [ "$(full "$voice")" = "$target" ] || finish CHANGED
 current=$(get secure "$wake")
-case "$current" in 0|1) ;; *) finish CHANGED ;; esac
+case "$op:$current" in start_on:1|start_off:0) ;; *) finish CHANGED ;; esac
 apk=$(pm path --user 0 "$app")
 case "$apk" in package:/data/app/*/base.apk) apk=${apk#package:} ;; *) finish DENIED ;; esac
 hash=$(sha256sum "$apk" | cut -d' ' -f1)
