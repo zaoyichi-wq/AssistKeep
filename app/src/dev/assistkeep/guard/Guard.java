@@ -57,19 +57,23 @@ final class Guard {
         try {
             PackageManager pm = c.getPackageManager();
             ContentResolver r = c.getContentResolver();
-            s.supported = supports(Build.MANUFACTURER,Build.MODEL,Build.VERSION.SDK_INT,
-                    c.getSystemService(UserManager.class).isSystemUser());
-            s.writable = writable(c);
-            ApplicationInfo y = pm.getApplicationInfo(YO,PackageManager.MATCH_DISABLED_COMPONENTS);
-            s.systemYoyo = (y.flags & (ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0;
-            s.disabled = !y.enabled && pm.getApplicationEnabledSetting(YO)==PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER;
+            if (!c.getSystemService(UserManager.class).isSystemUser()) return s;
+            s.supported=supports(Build.MANUFACTURER,Build.MODEL,Build.VERSION.SDK_INT,true);
+            s.family=family(Build.MANUFACTURER);
+            if (!s.supported && s.family==null) return s;
+            if (s.supported) {
+                s.writable = writable(c);
+                ApplicationInfo y = pm.getApplicationInfo(YO,PackageManager.MATCH_DISABLED_COMPONENTS);
+                s.systemYoyo = (y.flags & (ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0;
+                s.disabled = !y.enabled && pm.getApplicationEnabledSetting(YO)==PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER;
+                s.key=Settings.Secure.getString(r,KEY);
+            }
             s.target=normalized(Settings.Secure.getString(r,"assistant"));
             ComponentName choice=s.target==null?null:ComponentName.unflattenFromString(s.target);
             s.selectedPackage=choice==null?null:choice.getPackageName();
             resolve(pm,s);
-            s.key=Settings.Secure.getString(r,KEY);
-            s.power=Settings.Global.getString(r,POWER);
             s.voice=normalized(Settings.Secure.getString(r,VOICE));
+            s.power=Settings.Global.getString(r,POWER);
         } catch (PackageManager.NameNotFoundException | RuntimeException e) {
             s.unknown=true;
         }
@@ -96,6 +100,8 @@ final class Guard {
 
     static synchronized Snapshot run(Context c,String source,boolean requestRepair) {
         Snapshot s=inspect(c);
+        if (s.family!=null || !"HONOR".equalsIgnoreCase(Build.MANUFACTURER)
+                || !"BKQ-AN10".equals(Build.MODEL)) return s;
         boolean done=false;
         if (requestRepair && s.state()==State.REPAIR) {
             try { done=repair(c,s); } catch (RuntimeException ignored) { /* re-read below */ }
@@ -117,6 +123,8 @@ final class Guard {
     static String label(State st) {
         switch(st) {
             case OK: return "配置正常";
+            case VERIFY: return "请用实体键确认";
+            case REVIEW: return "请复查按键和语音设置";
             case ADB: return "需重新停用 YOYO";
             case REPAIR: return "助理设置待修复";
             case SELECT: return "请检查默认数字助理";
@@ -129,6 +137,8 @@ final class Guard {
     static String advice(State st) {
         switch(st) {
             case OK: return "解锁后长按电源键约半秒，可唤起你选择的系统数字助理。";
+            case VERIFY: return "配置与所选服务相符。厂商仍可能单独处理长按，请息屏解锁后再试一次。";
+            case REVIEW: return "请先核对系统默认助理及厂商的按键设置。可用电脑工具检查实际绑定。";
             case ADB: return "系统未保留 YOYO 的停用状态。请用电脑上的 AssistKeep 工具执行修复，避免助理再次切回。";
             case REPAIR: return "只恢复本机的三项助理设置。若复查仍异常，请使用电脑工具。";
             case PERMISSION: return "可以用电脑工具一次性修复，或由本人通过 ADB 授权写入设置。";

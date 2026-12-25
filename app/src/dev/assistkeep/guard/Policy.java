@@ -6,13 +6,25 @@ import java.util.Objects;
 final class Policy {
     static final String YO = "com.hihonor.magicvoice";
     static final String BIND = "android.permission.BIND_VOICE_INTERACTION";
-    enum State { OK, REPAIR, ADB, SELECT, UNSUPPORTED, UNKNOWN, PERMISSION, CHECK }
+    enum State { OK, REPAIR, ADB, SELECT, UNSUPPORTED, UNKNOWN, PERMISSION, CHECK, VERIFY, REVIEW }
+
+    static String family(String manufacturer) {
+        if ("Xiaomi".equalsIgnoreCase(manufacturer) || "Redmi".equalsIgnoreCase(manufacturer)
+                || "POCO".equalsIgnoreCase(manufacturer)) return "小米";
+        if ("OPPO".equalsIgnoreCase(manufacturer)) return "OPPO";
+        if ("vivo".equalsIgnoreCase(manufacturer) || "iQOO".equalsIgnoreCase(manufacturer)) return "vivo";
+        return null;
+    }
 
     static final class Snapshot {
         boolean supported, systemYoyo, disabled, verified, writable, unknown;
-        String key, power, voice, target, selectedPackage, label;
+        String key, power, voice, target, selectedPackage, label, family;
         State state() {
             if (unknown) return State.UNKNOWN;
+            if (family!=null) {
+                if (!verified || !validTarget(target,selectedPackage)) return State.SELECT;
+                return "5".equals(power) && target.equals(voice) ? State.VERIFY : State.REVIEW;
+            }
             if (!supported || !systemYoyo) return State.UNSUPPORTED;
             if (!disabled) return State.ADB;
             if (!verified || target == null || !validTarget(target,selectedPackage)) return State.SELECT;

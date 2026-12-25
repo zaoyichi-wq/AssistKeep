@@ -104,8 +104,10 @@ FAKES = {
         public static int PERMISSION_GRANTED=0, GET_META_DATA=128, MATCH_DISABLED_COMPONENTS=512;
         public static int COMPONENT_ENABLED_STATE_DISABLED_USER=3;
         public boolean disabled=true;
+        public int lookups=0;
         public static class NameNotFoundException extends Exception {}
         public ApplicationInfo getApplicationInfo(String p,int flags) throws NameNotFoundException {
+            lookups++;
             ApplicationInfo y=new ApplicationInfo(); y.enabled=!disabled; return y;
         }
         public int getApplicationEnabledSetting(String p){return disabled?3:0;}
@@ -165,6 +167,10 @@ TEST = """
     static void send(android.content.Context c,String action) throws Exception {
         CheckReceiver receiver=new CheckReceiver();
         receiver.onReceive(c,new android.content.Intent(action));
+        if (!"HONOR".equalsIgnoreCase(android.os.Build.MANUFACTURER)) {
+            check(receiver.latch.getCount()==1);
+            return;
+        }
         check(receiver.latch.await(3,java.util.concurrent.TimeUnit.SECONDS));
         check(!c.r.writes.contains("assistant"));
     }
@@ -209,6 +215,25 @@ TEST = """
         c.r.values.put("assistant",A);
         send(c,BOOT);
         check(c.r.writes.isEmpty());
+        android.os.Build.VERSION.SDK_INT=36;
+        int count=c.pm.lookups, notices=c.nm.notices;
+        for(String maker:new String[]{"Xiaomi","Redmi","POCO","OPPO","vivo","iQOO","HUAWEI","OnePlus"}) {
+            android.os.Build.MANUFACTURER=maker;
+            c.r.values.clear();
+            c.r.values.put("assistant",A);
+            send(c,BOOT);
+            boolean outside=maker.equals("HUAWEI") || maker.equals("OnePlus");
+            check(Guard.inspect(c).state()==(outside ? Policy.State.UNSUPPORTED : Policy.State.REVIEW));
+            c.r.values.put(VOICE,A);
+            c.r.values.put("power_button_long_press","5");
+            send(c,UPDATE);
+            check(Guard.run(c,"manual",true).state()==(outside ? Policy.State.UNSUPPORTED : Policy.State.VERIFY));
+            c.r.values.put("assistant",B);
+            check(Guard.inspect(c).state()==(outside ? Policy.State.UNSUPPORTED : Policy.State.REVIEW));
+            c.r.values.remove("assistant");
+            check(Guard.inspect(c).state()==(outside ? Policy.State.UNSUPPORTED : Policy.State.SELECT));
+            check(c.r.writes.isEmpty() && c.pm.lookups==count && c.nm.notices==notices);
+        }
     }
 """
 

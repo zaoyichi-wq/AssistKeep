@@ -4,11 +4,11 @@ title: "[兼容性] "
 body:
   - type: markdown
     attributes:
-      value: 请勿上传序列号、IP、完整日志、个人截图或配对码。安全问题请查看 SECURITY.md。
+      value: 请勿上传备份、序列号、IP、完整日志、个人截图或配对码。安全问题请查看 SECURITY.md。
   - type: input
     id: device
     attributes:
-      label: 机型、地区、MagicOS 与 Android API
+      label: 机型、地区、厂商系统版本与 Android API
     validations:
       required: true
   - type: input
@@ -18,10 +18,16 @@ body:
     validations:
       required: true
   - type: textarea
+    id: report
+    attributes:
+      label: 新增品牌的分类报告（可选）
+      description: 小米、OPPO、vivo 可贴出审阅过的 report 输出。请勿直接粘贴 check、list 或 dumpsys。
+      render: json
+  - type: textarea
     id: result
     attributes:
       label: 复现步骤、期望结果与实际结果
-      description: 简述 YOYO 是否停用、默认角色和实际绑定是否一致，是否发生在息屏、重启或升级后。
+      description: 记录系统长按选项、两轮实体长按、手动切换及切回、息屏解锁、重启、升级和回滚的实际结果。未做的写未测。仅荣耀填写 YOYO 停用状态。
     validations:
       required: true
   - type: checkboxes

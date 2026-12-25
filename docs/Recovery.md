@@ -1,6 +1,17 @@
 # 停止、恢复与排查
 
-## 只想更换默认助理
+## 小米、OPPO、vivo
+
+仅检查或观察不会改变设置。若通过电脑试用过长按，使用同一设备、同一系统构建和原备份恢复。卸载 APK 无法撤回 ADB 的写入。
+
+```sh
+python3 tools/assistkeep.py restore-power --apply --backup ../assistkeep-power.json
+python3 tools/assistkeep.py check
+```
+
+断线后先重连。若已升级、没有备份或值已改变，请用厂商的长按电源键菜单核对，勿套用其他设备的原值。参见[品牌设置及恢复边界](Brands.md)。以下内容仅适用于受支持的荣耀设备。
+
+## 荣耀只想更换默认助理
 
 直接在系统设置中选择新的数字助理。无需更改 YOYO 停用状态。若长按没有同步，打开「长按助理检查」复查，或运行 `python3 tools/assistkeep.py check`。仅在确认希望停用 YOYO 且跟随当前选择时执行 `python3 tools/assistkeep.py repair --apply`。
 

@@ -64,6 +64,39 @@ public final class StatusActivity extends Activity {
             Toast.makeText(this,"请从系统设置打开对应页面",Toast.LENGTH_LONG).show();
         }
     }
+    private void chooseAssistant() {
+        try { startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); }
+        catch(ActivityNotFoundException | SecurityException e) {
+            launch(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+        }
+    }
+    private void details() {
+        launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));
+    }
+    private void diagnostics(Policy.Snapshot s,LinearLayout card) {
+        if(s.family!=null) {
+            row(card,"默认数字助理",s.verified?s.label:"未确认",s.verified);
+            boolean match=s.verified && s.target.equals(s.voice);
+            row(card,"语音服务配置",match?"与选择一致":"未确认",match);
+            boolean hot="5".equals(s.power);
+            row(card,"系统长按设置",hot?"默认助理":"1".equals(s.power)?"电源菜单":
+                "4".equals(s.power)?"语音入口":"未确认",hot);
+            LinearLayout guide=box(Color.WHITE,16,14);
+            text(guide,s.family+"  ·  只读检查",16,GREEN,true,0);
+            String help="小米".equals(s.family)?"在「更多设置」查找「快捷手势」。若只能选小爱或指定搜索，不能据此确认会跟随默认助理。":
+                "OPPO".equals(s.family)?"在设置中搜索「长按电源键」和「小布唤醒」。部分国行版本会直接唤起小布。":
+                "搜索「按键唤醒」和「长按电源键」，检查蓝心小V 或 Jovi 的专属设置。注意区分独立 AI 键。";
+            text(guide,help,15,INK,false,8);
+            text(guide,"不需要额外授权。此面板不改变设置或停用任何应用。",14,GREY,false,8);
+            action("选择系统数字助理",true,v->chooseAssistant());
+            action("打开系统设置",false,v->launch(new Intent(Settings.ACTION_SETTINGS)));
+            action("重新检查",false,v->render());
+        } else {
+            text(card,"当前机型、用户或系统版本不在支持范围内。",15,INK,false,0);
+            action("重新检查",true,v->render());
+        }
+        action("应用信息与卸载",false,v->details());
+    }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         ScrollView scroll=new ScrollView(this);
@@ -88,12 +121,16 @@ public final class StatusActivity extends Activity {
         Policy.State state=s.state();
         boolean ok=state==Policy.State.OK;
         String unknown="未确认";
-        text(root,"ASSISTKEEP     /     1.0.0",12,GREEN,true,0).setLetterSpacing(.11f);
+        text(root,"ASSISTKEEP     /     1.1.0",12,GREEN,true,0).setLetterSpacing(.11f);
         text(root,"长按电源键",28,INK,true,7);
         LinearLayout summary=box(ok?0xffd9f3e8:0xffffeed5,18,18);
         text(summary,Guard.label(state),21,ok?GREEN:AMBER,true,0);
         text(summary,Guard.advice(state),15,INK,false,7);
         LinearLayout card=box(Color.WHITE,16,14);
+        if(!s.supported) {
+            diagnostics(s,card);
+            return;
+        }
         row(card,"YOYO 智能体",s.disabled?"已停用":s.unknown||!s.systemYoyo?unknown:"未由用户停用",s.disabled);
         row(card,"默认数字助理",s.verified?s.label:unknown,s.verified);
         boolean matched=s.verified && s.target.equals(s.voice);
@@ -124,11 +161,9 @@ public final class StatusActivity extends Activity {
             render();
             Toast.makeText(this,Guard.label(result.state()),Toast.LENGTH_SHORT).show();
         });
-        if(state==Policy.State.SELECT) action("选择系统数字助理",false,
-                v->launch(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
+        if(state==Policy.State.SELECT) action("选择系统数字助理",false,v->chooseAssistant());
         if(!Guard.alerts(this)) action("管理异常通知",false,v->launch(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())));
-        action("应用信息与卸载",false,v->launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.parse("package:"+getPackageName()))));
+        action("应用信息与卸载",false,v->details());
     }
 }

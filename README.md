@@ -1,8 +1,23 @@
 # AssistKeep · 长按电源键，跟随系统数字助理
 
-[English](docs/English.md) · [兼容性和测试](docs/Compatibility.md) · [恢复步骤](docs/Recovery.md) · [权限说明](SECURITY.md) · [发布指南](docs/Release.md)
+[English](docs/English.md) · [小米 / OPPO / vivo](docs/Brands.md) · [兼容性和测试](docs/Compatibility.md) · [恢复步骤](docs/Recovery.md) · [权限说明](SECURITY.md) · [发布指南](docs/Release.md)
 
-在部分荣耀手机上，系统默认数字助理已经换了，长按电源键仍可能打开 YOYO。AssistKeep 把两件事分开处理。
+系统里已经换了数字助理，长按电源键却还会打开原厂助手。AssistKeep 检查用户选中的助理、系统实际绑定的服务和按键策略，帮助你找到原因。**不指定助理品牌。**
+
+| 设备 | 当前支持 | 从哪里开始 |
+| --- | --- | --- |
+| 荣耀 Magic8 Pro 国行 BKQ-AN10 | 已有真机基线。停用 YOYO、检查绑定、按条件修复 | [荣耀配置](#honor) |
+| 小米 / Redmi / POCO | 实验性。识别独立快捷动作，检测可能的拦截 | [按键诊断](docs/Brands.md) |
+| OPPO | 实验性。检查系统策略，已知冲突机型只观察 | [按键诊断](docs/Brands.md) |
+| vivo / iQOO | 实验性。检查系统绑定，引导核对专属按键唤醒 | [按键诊断](docs/Brands.md) |
+
+**新增系列均未真机验证。** 手机端只读，无需授予写入权限。电脑端可进行两轮实体键观察和手动切换验证。仅在有备用关机入口、服务已绑定等条件成立且本人确认后，可备份并试改一项 Android 全局设置。不会停用小爱、小布或蓝心小V。系统若直接拦截按键，通用策略可能无效。华为及其他未列出的厂商暂不支持。
+
+<a id="honor"></a>
+
+## 荣耀 Magic8 Pro
+
+荣耀的两项操作相互独立。
 
 1. 通过本人授权的 ADB，**只为主用户停用 YOYO 智能体**，保留安装包和数据。
 2. 长按电源键沿用 Android 的**当前默认数字助理**。更换助理后重新读取系统选择，不记录上一次助理作为回退值。
@@ -11,7 +26,7 @@
 
 > **适用范围**　已验证的设备为国行荣耀 Magic8 Pro（BKQ-AN10，MagicOS 11，Android 17 / API 37）主用户。通用的是助理选择逻辑。其他手机、海外固件和新的 Android 主版本尚未实测。
 
-## 能做什么
+### 荣耀的开机与升级处理
 
 | 情况 | 工具行为 |
 | --- | --- |
@@ -38,7 +53,16 @@ python3 tools/assistkeep.py list
 
 如果存在多个 ADB 连接，在子命令之前加 `-s DEVICE`。列表列出符合基础服务条件的候选项，不代表每款应用的语音会话都已实测。首次配置前 `check` 返回 2 表示有待处理项。
 
-### 2. 应用配置
+### 2. 小米、OPPO、vivo 先验证长按
+
+```sh
+python3 tools/assistkeep.py report
+python3 tools/assistkeep.py observe
+```
+
+请看[品牌差异、切换测试和恢复原值](docs/Brands.md)。这些品牌不执行下面的荣耀配置及授权命令。
+
+### 3. 荣耀专用配置
 
 确认接受 YOYO 相关功能停用后再执行。两个命令按目的选一个。
 
@@ -52,7 +76,7 @@ python3 tools/assistkeep.py repair --apply
 
 `repair` 先处理 YOYO。即使后续发现没有合适的助理，YOYO 仍会保持停用。工具不会写入 `secure assistant`，不会添加、删除或重置系统助理角色。按键已符合预期时不重复写入。
 
-### 3. 可选的手机端检查工具
+### 4. 荣耀可选的手机端检查工具
 
 仅安装你信任的 APK。可从源码构建，或核对维护者发布的散列和签名后安装。示例中将 APK 放在仓库根目录并命名为 `AssistKeep.apk`。若你下载的是带版本的文件，请对应替换文件名。
 
@@ -73,7 +97,7 @@ python3 tools/assistkeep.py panel
 
 确认无误后可关闭无线调试。[仅有已授权 Android Shell 时的操作](docs/Recovery.md)也可用来单独停用 YOYO。切换默认助理后无需重新安装。若手机厂商未同步实际服务，在面板点击「检查并修复设置」，或在电脑复查。
 
-### 4. 验收
+### 5. 验收
 
 1. 在其他应用中长按电源键约半秒，核对助理浮层。
 2. 息屏、解锁、长按，收起浮层，等至少 15 秒再试一次。
@@ -98,4 +122,4 @@ export ANDROID_SDK_ROOT=/path/to/Android/sdk
 | `tests/` | 模拟设备和策略测试，不连接真实手机 |
 | `docs/` | 测试边界、恢复、英文说明与发布指南 |
 
-[MIT License](LICENSE)。独立社区项目，与荣耀及各助理提供商没有隶属关系。
+[MIT License](LICENSE)。独立社区项目，与手机厂商及各助理提供商没有隶属关系。

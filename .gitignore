@@ -13,6 +13,8 @@
 *.env
 .env*
 *.log
+assistkeep-power*.json
+assistkeep-report*.json
 __pycache__/
 *.pyc
 .idea/

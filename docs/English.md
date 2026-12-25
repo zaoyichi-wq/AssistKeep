@@ -6,7 +6,26 @@ AssistKeep helps the power button follow the digital assistant you select in And
 
 **Verified baseline** — HONOR Magic8 Pro BKQ-AN10, MagicOS 11, Android 17 (API 37), user 0. This is a device-specific workaround with provider-independent selection. Other models and future firmware are unverified. Disabling YOYO can affect its voice features, AI button shortcuts and translation.
 
-## Getting started
+## Experimental support for Xiaomi, OPPO and vivo
+
+Version 1.1.0 includes Xiaomi, Redmi, POCO, OPPO, vivo and iQOO manufacturer profiles. We have **no hardware validation** on these phones. Huawei and other vendors are outside this scope. A vendor shortcut can override Android even when the selected assistant is bound. See [vendor evidence and limitations](Brands.md).
+
+Choose a digital assistant in Android settings. Look for a system assistant option under power button gestures. Authorize your own computer using ADB and use Python 3.9+ from the repository root. The optional APK provides read-only guidance on these devices. Skip all permission grants below.
+
+```sh
+python3 tools/assistkeep.py check
+python3 tools/assistkeep.py report
+python3 tools/assistkeep.py observe
+python3 tools/assistkeep.py verify-switch
+```
+
+The report includes only categorical fields. Inspect it before sharing. Observe watches for two visible sessions, with a dismissal and a 15 second gap. Lock and unlock between attempts. A visible session cannot establish how it was triggered. Verify-switch repeats this test while you manually switch to a second provider and back. The tool leaves your choice as you set it.
+
+On eligible API 33–37 devices only, `try-power --apply --backup ../assistkeep-power.json` offers an opt-in trial of the global power setting. It affects **all users**. No vendor package or private setting is changed. Use only on your own device if you have physically verified a separate way to open the power menu. Type `MENU` to proceed. Confirm both presses and the alternate menu before typing `KEEP`. Other inputs or failed checks trigger a rollback attempt.
+
+If disconnected or interrupted, reconnect to the same device and firmware and run `python3 tools/assistkeep.py restore-power --apply --backup ../assistkeep-power.json`. Keep the original backup private. Do not reuse it across updates. No automatic repair runs on these brands.
+
+## HONOR setup
 
 Authorize your own computer using [Android Platform-Tools](https://developer.android.com/tools/adb). Choose a trusted default digital assistant in Android settings. Save the initial settings described in [Recovery](Recovery.md). Python 3.9+ is sufficient for the desktop tool.
 
@@ -20,7 +39,7 @@ Use `-s DEVICE` before the subcommand to select one transport. The check returns
 
 An eligible component must match the current selection and register as an enabled, exported VoiceInteractionService with the BIND_VOICE_INTERACTION permission. The desktop tool also checks the Android role and runtime binding. The app checks the component metadata. This verifies eligibility, not the authenticity of an app publisher. Install providers from sources you trust. Activity-only assistants and ambiguous selections are left alone.
 
-## Optional Android app
+## Optional Android app on HONOR
 
 Build with JDK 17 and Android SDK 36. Use `./tools/test.sh` and `./tools/build.sh`. Without signing inputs, the build produces an unsigned APK. See [signing instructions](Release.md).
 
