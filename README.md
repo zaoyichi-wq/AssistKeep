@@ -1,48 +1,83 @@
 ![AssistKeep · 长按电源键，唤起你选的助理](docs/images/assistkeep.svg)
 
-**明明选了 ChatGPT，为什么长按电源键又打开了手机自带的助手？**
+简体中文 · [English](docs/English.md)
 
-刚设置完，第一次长按还好好的。锁屏再解锁，原厂助手又回来了。有些手机会把语音服务改回去，有些则给电源键单独绑了一个助手。
+在部分 Android 手机上，即使已将 ChatGPT 设为默认数字助理，长按电源键仍会唤醒手机自带的助手。有时这个问题在锁屏再解锁后才会出现。
 
-AssistKeep 让长按电源键跟随 Android 自带的「默认数字助理」设置。以后想从 ChatGPT 换到 Claude，直接在系统里改就行。无需 Root，配好后可以断开电脑。
+**AssistKeep** 可以检查并调整电源键的快捷方式和系统使用的语音服务。设置完成后，长按电源键即可唤醒你在系统中选择的数字助理。整个过程无需 Root 权限。
 
-[**下载 APK**](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk)　·　[**下载源码和电脑工具**](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.zip)　·　[所有版本](https://github.com/zaoyichi-wq/AssistKeep/releases)　·　[English](docs/English.md)
+支持荣耀、小米、Redmi、POCO、OPPO、vivo 和 iQOO。具体可用的功能取决于机型和系统版本，详见[兼容性说明](docs/Compatibility.md)。
 
-**支持品牌**　荣耀、小米、Redmi、POCO、OPPO、vivo、iQOO。可用功能随系统版本而异。
+## 下载
 
-## 怎么用
+**首次调整电源键需要使用电脑。** 只安装手机应用不会改变长按电源键的功能。
 
-**先选助理。** 在手机设置里搜「数字助理」，选中你常用的应用。长按电源键试一下，锁屏解锁后再试一次。
+| 文件 | 用途 |
+| --- | --- |
+| [电脑工具和源码（ZIP）](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.zip) | 检查、调整和恢复电源键设置。解压后即可使用，无需编译。 |
+| [手机应用（APK）](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk) | 查看设置、更换助理，适用于 Android 13 及以上版本。使用 OPPO 辅助程序时需要安装。 |
 
-![在设置里搜索数字助理，打开默认数字助理并选择应用](docs/images/choose.svg)
+## 设置长按电源键
 
-**长按还是打开原厂助手？** 下载上面的 ZIP，用数据线或无线调试[连接电脑](docs/Start.md)。电脑工具会检查按键指向哪里，再给出这台手机能用的操作。
+### 1. 选择默认数字助理
 
-**平时在手机上查看。** 装好 APK 后，下拉控制中心，点「编辑」，添加「长按助理检查」。它没有桌面图标。点「选择系统数字助理」就能换应用。首次调整按键需要电脑。
+在手机的「设置」里搜索「数字助理」，打开「默认数字助理」，从列表中选择要使用的应用。
 
-**长按一直打开小布？** 部分 ColorOS 手机支持[本地转接](docs/OPPO.md)。小布可以留着，长按跟随你选的助理。手机重启后需要电脑重新启动转接。
+![在手机设置里搜索数字助理，然后选择应用](docs/images/choose.svg)
 
-![在控制中心添加长按助理检查，点开查看默认助理和长按设置](docs/images/panel.svg)
+解锁手机，长按电源键。收起助理窗口，锁屏再解锁，然后再长按一次。**如果两次都能打开你选的助理，就不需要安装任何工具。**
 
-## 从源码运行
+### 2. 用电脑检查按键设置
 
-解压 `AssistKeep.zip`，准备好 Python 3.9+ 和 ADB，在解压后的项目目录运行下面这行。Windows 可把 `python3` 换成 `py`。
+如果长按仍会打开自带的助手，或者按键没有反应，请在电脑上检查原因。
+
+1. 下载并解压 `AssistKeep.zip`。按照[连接指南](docs/Start.md)安装 Python（3.9 或更高版本）和 Android 调试工具（ADB）。
+2. 打开解压后包含 `README.md` 和 `tools` 的文件夹，在该目录打开终端。
+3. 通过 USB 数据线或无线调试连接手机。在终端运行 `adb devices`，确认设备旁边显示 `device`。
+
+在同一个终端里运行以下命令。Windows 用户可以把 `python3` 换成 `py`。
 
 ```sh
 python3 tools/assistkeep.py check
 ```
 
-这一步只读取设置。需要调整时，按终端提示[继续操作](docs/Start.md)。想改回去，可以看[恢复方法](docs/Recovery.md)。
+这条命令只读取设置，不会修改手机。检查结果会列出默认数字助理、正在运行的语音服务和电源键的长按设置。
 
-## 自己编译 APK
+### 3. 根据检查结果调整
 
-只用电脑工具可以跳过编译。在 macOS 或 Linux 上装好 JDK 17、Android SDK Platform 36 和 Build-Tools 36.0.0，把第一行路径换成本机的 SDK 目录。
+不同手机的处理方式不同。只需按终端提示选择对应的操作。
+
+| 检查结果 | 下一步 |
+| --- | --- |
+| 提示重新选择助理 | 回到手机设置，重新选择默认数字助理，再运行一次 `check`。 |
+| 提示 `repair` | 先记下终端显示的原始设置，再按[荣耀设置指南](docs/Start.md#5-看终端提示选对应的操作)操作。修复会停用 YOYO，可能影响部分语音、翻译和 AI 键功能。 |
+| 提示 `oppo-start` | 按照 [OPPO 设置指南](docs/OPPO.md)启动辅助程序。小布仍可使用，长按电源键改为唤醒默认助理。手机重启后需要用电脑重新启动辅助程序。 |
+| 提示 `try-power` | 确认还有其他方法打开关机菜单，再按[试用步骤](docs/Brands.md#如果系统设置里没有合适的选项)备份并测试。 |
+| 只支持检查 | 在手机设置里搜索「长按电源键」或「快捷手势」，查看[各品牌的设置位置](docs/Brands.md)。 |
+
+调整后，按第 1 步的方法再试两次。请保留工具生成的备份文件，以便日后恢复。
+
+## 在手机上打开 AssistKeep
+
+AssistKeep 安装后不会在桌面上显示图标。打开手机的控制中心，点「编辑」，将「长按助理检查」添加到常用开关。以后点这个开关就能打开应用。
+
+![在控制中心添加「长按助理检查」，打开后查看默认助理和电源键设置](docs/images/panel.svg)
+
+如果想从 ChatGPT 换成 Claude，点「选择系统数字助理」，在列表中选中 Claude 即可。无需重新安装 AssistKeep。
+
+如果想用回手机自带的助手，请先按[恢复说明](docs/Recovery.md)还原按键设置。直接卸载 AssistKeep 不会自动恢复原来的快捷方式。
+
+## 从源码编译 APK
+
+如果你只想使用手机应用或电脑工具，可以跳过本节。
+
+在 macOS 或 Linux 上安装 JDK 17、Android SDK Platform 36 和 Android SDK Build-Tools 36.0.0。在项目根目录运行以下命令，将第一行的路径替换为本机的 Android SDK 目录。
 
 ```sh
 export ANDROID_SDK_ROOT=/path/to/Android/sdk
 ./tools/build.sh
 ```
 
-未签名的 APK 在 `build/AssistKeep-unsigned.apk`。要装到手机上，先[签名](docs/Release.md)，或直接下载上面的正式版。
+编译生成的文件位于 `build/AssistKeep-unsigned.apk`。安装前需要[为 APK 签名](docs/Release.md)。
 
-[手机面板](docs/Panel.md) · [兼容性](docs/Compatibility.md) · [权限说明](SECURITY.md) · [反馈问题](https://github.com/zaoyichi-wq/AssistKeep/issues) · [MIT 许可](LICENSE)
+[所有版本](https://github.com/zaoyichi-wq/AssistKeep/releases) · [手机应用使用说明](docs/Panel.md) · [权限与隐私](SECURITY.md) · [反馈问题](https://github.com/zaoyichi-wq/AssistKeep/issues) · [MIT 许可证](LICENSE)
