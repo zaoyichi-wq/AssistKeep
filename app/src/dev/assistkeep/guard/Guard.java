@@ -123,26 +123,26 @@ final class Guard {
     static String label(State st) {
         switch(st) {
             case OK: return "配置正常";
-            case VERIFY: return "请用实体键确认";
-            case REVIEW: return "请复查按键和语音设置";
+            case VERIFY: return "已设为默认助理";
+            case REVIEW: return "请检查长按设置";
             case ADB: return "需重新停用 YOYO";
             case REPAIR: return "助理设置待修复";
             case SELECT: return "请检查默认数字助理";
             case PERMISSION: return "需要设置写入权限";
-            case UNSUPPORTED: return "兼容性待确认";
+            case UNSUPPORTED: return "当前设备暂不支持";
             case CHECK: return "发现新的配置值";
             default: return "未能读取完整配置";
         }
     }
     static String advice(State st) {
         switch(st) {
-            case OK: return "解锁后长按电源键约半秒，可唤起你选择的系统数字助理。";
-            case VERIFY: return "配置与所选服务相符。厂商仍可能单独处理长按，请息屏解锁后再试一次。";
-            case REVIEW: return "请先核对系统默认助理及厂商的按键设置。可用电脑工具检查实际绑定。";
-            case ADB: return "系统未保留 YOYO 的停用状态。请用电脑上的 AssistKeep 工具执行修复，避免助理再次切回。";
+            case OK: return "长按电源键，打开你选的助理。想换一个，随时可以在系统设置里切换。";
+            case VERIFY: return "长按电源键试一下。如果打开的应用不对，请检查快捷操作。";
+            case REVIEW: return "先选好默认助理，再到系统设置查看电源键的快捷操作。";
+            case ADB: return "YOYO 已启用，可能会接管电源键。如需停用，请用电脑工具修复。";
             case REPAIR: return "只恢复本机的三项助理设置。若复查仍异常，请使用电脑工具。";
             case PERMISSION: return "可以用电脑工具一次性修复，或由本人通过 ADB 授权写入设置。";
-            case SELECT: return "没有选中可验证的语音交互服务。当前选择已保留，可到系统设置选择兼容助理。";
+            case SELECT: return "请在系统设置里选一个支持语音交互的应用。";
             case CHECK: return "检测到不熟悉的按键设置。为保留你的选择，工具没有覆盖它们。";
             default: return "未确认机型、系统版本或助理组件。已暂停写入，请用电脑工具检查。";
         }

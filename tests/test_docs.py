@@ -25,13 +25,29 @@ class GuideTests(unittest.TestCase):
 
     def test_downloads_match_manifest(self):
         version = ET.parse(ROOT / "app/AndroidManifest.xml").getroot().attrib[NS+"versionName"]
+        base = "https://github.com/zaoyichi-wq/AssistKeep/releases/"
         for file in ("README.md", "docs/English.md"):
             text = (ROOT / file).read_text(encoding="utf-8")
-            for suffix in (".apk", "-source.zip"):
-                self.assertIn(f"/releases/download/v{version}/AssistKeep-v{version}{suffix}", text)
+            for asset in ("AssistKeep.apk", "AssistKeep.zip"):
+                self.assertIn(base+"latest/download/"+asset, text)
         release = (ROOT / "docs/ReleaseNotes.md").read_text(encoding="utf-8")
-        self.assertIn(f"AssistKeep-v{version}.apk", release)
-        self.assertIn(f"AssistKeep-v{version}-source.zip", release)
+        for asset in ("AssistKeep.apk", "AssistKeep.zip"):
+            self.assertIn(base+f"download/v{version}/"+asset, release)
+        view = (ROOT / "app/src/dev/assistkeep/guard/StatusActivity.java").read_text(encoding="utf-8")
+        self.assertIn(version, view)
+
+    def test_source_has_no_repository_metadata(self):
+        for rel in FILES:
+            self.assertFalse(Path(rel).is_absolute())
+            self.assertFalse(any(p.startswith(".") for p in Path(rel).parts), rel)
+            if rel.endswith(".md"):
+                self.assertNotIn("issues/new?template=", (ROOT/rel).read_text(encoding="utf-8"))
+
+    def test_readme_commands(self):
+        readme = (ROOT/"README.md").read_text(encoding="utf-8")
+        self.assertIn("python3 tools/assistkeep.py check",readme)
+        self.assertIn("./tools/build.sh",readme)
+        self.assertNotIn("--apply", readme)
 
     def test_diagrams_are_local_and_have_labels(self):
         page = (ROOT / "README.md").read_text(encoding="utf-8")

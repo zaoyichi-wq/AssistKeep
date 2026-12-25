@@ -143,16 +143,18 @@ class Probe:
 
     def advice(self):
         if not self.device.trial_device():
-            return "此型号或系统版本仅供观察，不试写。"
+            return "这台手机只支持检查。请在系统设置里调整电源键。"
         if self.shortcut not in ("absent","n/a"):
-            return "厂商动作已指定或无法读取，请用系统菜单调整，不试写。"
+            return "请先到「快捷手势」查看长按电源键有没有单独指定应用。"
         if not self.bound:
-            return "请在系统设置选择兼容助理并复查。不会代选。"
+            return "请在系统设置里选好数字助理，再运行 check。"
         if self.configured():
-            return "配置符合预期。请用 observe 配合实体键确认，仍可能被系统拦截。"
+            return "按键已设为默认助理。长按电源键试一下，或运行 observe 查看两次长按结果。"
         if self.eligible():
-            return "可选试用 try-power。先验证备用关机菜单，优先使用系统菜单调整。"
-        return "关机入口、当前会话或长按策略不满足试用条件，保留原值。"
+            return "可以试用。请先确认有其他方式打开关机菜单，并阅读 docs/Brands.md。"
+        if self.shown:
+            return "请收起助理窗口，再运行 check。"
+        return "暂时无法安全调整长按设置。请在手机的电源键菜单里查看可用选项。"
 
     def summary(self):
         # Only fixed categories, no arbitrary device strings, app names or identifiers.
@@ -437,7 +439,10 @@ class Bridge:
                 label={"vendor-assistant":"厂商助理","google-search":"Google 搜索","absent":"未设置",
                        "other":"其他动作"}.get(probe.shortcut,"读取失败")
                 print("厂商快捷动作　"+label)
-            print("仅诊断 · "+probe.advice())
+            print(probe.advice())
+            if probe.eligible():
+                print("试用会影响所有用户。需要试用时，将 check 换成以下参数。")
+                print("try-power --apply --backup ../assistkeep-power.json")
             return probe.configured()
         if d.brand.upper()!="HONOR" or d.model!="BKQ-AN10" or d.user!="0":
             print("暂不支持此厂商、型号或用户。未执行修复。")
@@ -463,9 +468,13 @@ class Bridge:
                 print("请先在系统设置中选择支持语音交互的数字助理。")
             elif not c.known_keys():
                 print("未识别的按键设置，请保留原值。")
+            elif d.enabled=="3" and c.voice==c.target and c.power=="5" and c.key=="none":
+                print("设置已保存，系统还没切换。请在手机上重新选择数字助理，再运行 check。")
             else:
-                print("如需修复，请先记下以下原值，以便恢复。修复会停用 YOYO。")
+                print("如需修复，先记下这一行，以便恢复。")
                 print(f"原值　YOYO={d.enabled}　专用入口={c.key}　长按={c.power}")
+                print("修复会停用 YOYO，可能影响语音、AI 键和部分翻译功能。")
+                print("确认要修复时，将 check 换成 repair --apply。详见 docs/Start.md。")
         return bool(ok)
 
 
@@ -476,11 +485,11 @@ def main():
   list            列出手机上注册的兼容语音服务
   panel           打开已安装的手机检查面板
 
-支持的荣耀 Magic8 Pro
+原厂助手设置（适用设备）
   repair          停用 YOYO 并修复按键，需 --apply
   disable-yoyo    只停用 YOYO，需 --apply
 
-小米、OPPO、vivo（实验功能）
+观察和试用（适用设备）
   report          生成可供反馈的分类报告
   observe         观察两轮长按，需本人按键
   verify-switch   跟随本人切换助理并切回，全程只读

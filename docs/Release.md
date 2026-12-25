@@ -1,6 +1,6 @@
-# 维护者发布指南
+# 编译与签名
 
-源代码、签名 APK 和签名私钥分开管理。GitHub 仓库只存项目源文件，Release 附件存已签名的 APK、源码归档与散列清单。私钥和口令只留在受控的本地存储，另做加密备份。
+直接安装请下载 [AssistKeep.apk](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk)。要自己编译，可以下载 [AssistKeep.zip](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.zip)，解压后在项目目录打开终端。
 
 ## 我只想确认下载的文件
 
@@ -53,14 +53,10 @@ keytool -genkeypair -alias assistkeep -keyalg RSA -keysize 3072 -validity 10000 
 python3 tools/archive.py --apk build/AssistKeep.apk --out build/release
 ```
 
-将源码包解压到空目录后重新运行测试和构建。验证签名、APK 包名、权限、桌面入口以及系统选择不变。荣耀单独检查 YOYO 状态。新增品牌需区分离线模拟和实机按键结果。不要将 `build/`、设备备份或本地报告上传到 Git 仓库。
+`build/release/` 中会生成三个附件。`AssistKeep.apk` 是手机安装包，`AssistKeep.zip` 是带电脑工具的源码包，`SHA256SUMS` 记录两份文件的 SHA-256。
 
-## 4. 发布前人工复核
+## 4. 发布
 
-1. 检查 MIT 授权和署名、仓库名称、提交邮箱及可见性，确认只包含项目文件。
-2. 在仓库 Security 页面开启私密漏洞报告。仓库主页摘要可使用「检查长按电源键是否跟随 Android 默认助理。支持荣耀 Magic8 Pro，提供小米、OPPO、vivo 实验性诊断和可回滚试用」。
-3. 提交源代码，经本人确认后将目标提交推送到选定的 GitHub 仓库。建议先使用私有仓库复核。
-4. 在同一提交上创建版本标签和 Release 草稿。参考[发布说明](ReleaseNotes.md)，附带已验证的 APK、源码包和 SHA256SUMS。确认后再发布。
-5. 确认首页配图正常，下载链接可用，重新下载的文件和本地校验值相同。
+解压源码包并重新构建，确认文件完整。用同一提交打标签，创建 Release 并上传三个附件，保留文件名以便首页的下载链接始终指向最新版。
 
-工具没有内置推送、上传、自动发布或读取 GitHub 令牌的步骤。
+发布前检查签名和文件清单。私钥、口令、手机备份和本地报告都留在自己的电脑上。

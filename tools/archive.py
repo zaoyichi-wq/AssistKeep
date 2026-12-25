@@ -13,7 +13,6 @@ import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 NS="{http://schemas.android.com/apk/res/android}"
 FILES="""
-.editorconfig .gitignore .github/ISSUE_TEMPLATE/compatibility.yml .github/PULL_REQUEST_TEMPLATE.md
 README.md LICENSE SECURITY.md CHANGELOG.md CONTRIBUTING.md
 docs/Compatibility.md docs/Brands.md docs/English.md docs/Recovery.md docs/Release.md docs/ReleaseNotes.md
 docs/Start.md docs/Panel.md docs/images/assistkeep.svg docs/images/choose.svg docs/images/panel.svg
@@ -63,14 +62,17 @@ def main():
         raise SystemExit("Use a numeric version name.")
     check_apk(args.apk,version)
     name="AssistKeep-v"+version
-    source=args.out/(name+"-source.zip")
-    binary=args.out/(name+".apk")
+    # Stable URLs via /releases/latest/download/. Keep the version in the extracted folder.
+    source=args.out/"AssistKeep.zip"
+    binary=args.out/"AssistKeep.apk"
     sums=args.out/"SHA256SUMS"
     args.out.mkdir(parents=True,exist_ok=True)
     if any(args.out.iterdir()):
         raise SystemExit("Use an empty new release directory.")
     contents={}
     for rel in sorted(FILES):
+        if Path(rel).is_absolute() or any(part.startswith(".") for part in Path(rel).parts):
+            raise SystemExit("Unexpected hidden or absolute path: "+rel)
         path=ROOT/rel
         if path.resolve()!=path or not path.is_file():
             raise SystemExit("Missing file or symlink: "+rel)

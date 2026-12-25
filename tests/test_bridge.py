@@ -172,6 +172,7 @@ class BridgeTests(unittest.TestCase):
         with patch("builtins.print") as lines:
             self.assertFalse(self.p.report())
             lines.assert_any_call("原值　YOYO=0　专用入口=power　长按=null")
+            self.assertIn("repair --apply",str(lines.call_args_list))
         self.assertFalse(self.p.writes)
 
     def test_check_does_not_suggest_repair_for_unknown_keys(self):
@@ -179,4 +180,11 @@ class BridgeTests(unittest.TestCase):
         with patch("builtins.print") as lines:
             self.assertFalse(self.p.report())
             lines.assert_any_call("未识别的按键设置，请保留原值。")
+            self.assertNotIn("--apply",str(lines.call_args_list))
+        self.assertFalse(self.p.writes)
+
+    def test_no_repair_hint_for_unbound_service_with_correct_settings(self):
+        with patch.object(self.p,"runtime",return_value=(A,False,True)),patch("builtins.print") as lines:
+            self.assertFalse(self.p.report())
+            self.assertNotIn("--apply",str(lines.call_args_list))
         self.assertFalse(self.p.writes)

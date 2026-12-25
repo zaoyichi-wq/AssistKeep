@@ -6,12 +6,12 @@
 
 ## 1. 准备两个文件夹
 
-1. 下载并解压 [AssistKeep 电脑工具](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.1.1/AssistKeep-v1.1.1-source.zip)。找到里面同时有 `README.md` 和 `tools` 的文件夹。
+1. 下载并解压 [AssistKeep.zip](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.zip)。打开里面同时有 `README.md` 和 `tools` 的文件夹。已下载源码可以跳过这一步。
 2. 安装 [Python 3.9 或更高版本](https://www.python.org/downloads/)。已经安装就跳过。
 3. 下载 Google 的 [Android 平台工具](https://developer.android.com/tools/releases/platform-tools)。解压后，把整个 `platform-tools` 文件夹放到 `tools` 旁边。电脑已有可用的 `adb` 可以跳过这一步。
 
 ```text
-AssistKeep-v1.1.1/
+AssistKeep-v1.1.2/
 ├── README.md
 ├── tools/
 │   └── assistkeep.py
@@ -73,6 +73,22 @@ adb devices
 python3 tools/assistkeep.py check
 ```
 
-按[首页](../README.md)的说明看结果。不要把含设备标识、地址或助理包名的完整输出贴到公开讨论里。用完可关闭 USB 调试和无线调试。
+## 5. 看终端提示，选对应的操作
+
+**设置已经一致**　收起助理，锁屏再解锁，长按电源键。能打开你选的应用就完成了。
+
+**提示重新选择助理**　回到系统设置，在「默认数字助理」里选好应用，再运行 `check`。
+
+**提示可以试用 `try-power`**　看[试用和恢复步骤](Brands.md)。试用会备份原值，退出时可以还原。没有其他方式打开关机菜单时，请保持原样。
+
+**提示可以修复 `repair --apply`**　先记下终端显示的原值，确认还有其他方式打开关机菜单。只有出现这个提示时才使用下面的命令。
+
+> 修复会先停用主用户的 YOYO，应用和数据会保留。语音、AI 键和部分翻译功能可能受影响。后续步骤失败时，YOYO 也可能已经停用。要撤销请看[恢复说明](Recovery.md)。
+
+```sh
+python3 tools/assistkeep.py repair --apply
+```
+
+完成后长按试一下，再锁屏解锁试一次。用完可以断开电脑、关闭 USB 调试和无线调试。不要公开含设备标识、地址或应用包名的完整终端输出。
 
 更多细节见 [Android 官方 ADB 指南](https://developer.android.com/tools/adb)。

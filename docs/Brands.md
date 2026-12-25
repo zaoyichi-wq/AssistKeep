@@ -1,6 +1,6 @@
-# 小米、OPPO、vivo 怎么检查
+# 调整电源键的快捷操作
 
-这几家还没有本项目的真机测试记录。先用手机自己的设置，**不用停用小爱、小布或蓝心小V**。如果长按已经能跟随你选的助理，到这里就可以了。
+部分手机会给电源键单独指定一个应用。先看看手机自己的设置里能不能选「系统默认数字助理」。改好就能用的话，不用再接电脑。
 
 ## 先看手机设置
 
@@ -72,4 +72,4 @@ python3 tools/assistkeep.py check
 
 </details>
 
-如愿分享测试结果，请先检查报告内容，再用[机型反馈表](https://github.com/zaoyichi-wq/AssistKeep/issues/new?template=compatibility.yml)记录两次实际看到的应用。没测试的项目写「未测」。
+遇到问题可以在[项目讨论区](https://github.com/zaoyichi-wq/AssistKeep/issues)留下手机品牌、系统版本和长按后实际打开的应用。不要上传备份或完整日志。

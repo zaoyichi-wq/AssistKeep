@@ -45,7 +45,7 @@ public final class StatusActivity extends Activity {
         a.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         TextView b=text(line,result,14,good?GREEN:AMBER,true,0);
         b.setGravity(Gravity.END);
-        b.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
+        b.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1.15f));
         line.setPadding(0,dp(10),0,dp(10));
         parent.addView(line,new LinearLayout.LayoutParams(-1,-2));
     }
@@ -76,18 +76,18 @@ public final class StatusActivity extends Activity {
     private void diagnostics(Policy.Snapshot s,LinearLayout card) {
         if(s.family!=null) {
             row(card,"默认数字助理",s.verified?s.label:"未确认",s.verified);
-            boolean match=s.verified && s.target.equals(s.voice);
-            row(card,"语音服务配置",match?"与选择一致":"未确认",match);
             boolean hot="5".equals(s.power);
-            row(card,"系统长按设置",hot?"默认助理":"1".equals(s.power)?"电源菜单":
+            row(card,"电源键长按",hot?"默认助理":"1".equals(s.power)?"电源菜单":
                 "4".equals(s.power)?"语音入口":"未确认",hot);
+            boolean match=s.verified && s.target.equals(s.voice);
+            row(card,"语音服务",match?"与选择一致":"未确认",match);
             LinearLayout guide=box(Color.WHITE,16,14);
-            text(guide,s.family+"  ·  只读检查",16,GREEN,true,0);
-            String help="小米".equals(s.family)?"在「更多设置」查找「快捷手势」。若只能选小爱或指定搜索，不能据此确认会跟随默认助理。":
-                "OPPO".equals(s.family)?"在设置中搜索「长按电源键」和「小布唤醒」。部分国行版本会直接唤起小布。":
-                "搜索「按键唤醒」和「长按电源键」，检查蓝心小V 或 Jovi 的专属设置。注意区分独立 AI 键。";
+            text(guide,"长按打开了别的应用？",16,GREEN,true,0);
+            String help="小米".equals(s.family)?"打开「更多设置 → 快捷手势」，看看电源键有没有单独指定应用。":
+                "OPPO".equals(s.family)?"在设置里搜索「长按电源键」或「小布唤醒」，看看按键指向了谁。":
+                "在设置里搜索「按键唤醒」，查看电源键的快捷操作。";
             text(guide,help,15,INK,false,8);
-            text(guide,"不需要额外授权。此面板不改变设置或停用任何应用。",14,GREY,false,8);
+            text(guide,"此面板只查看设置。需要调整时可以连接电脑。",14,GREY,false,8);
             action("选择系统数字助理",true,v->chooseAssistant());
             action("打开系统设置",false,v->launch(new Intent(Settings.ACTION_SETTINGS)));
             action("重新检查",false,v->render());
@@ -121,7 +121,7 @@ public final class StatusActivity extends Activity {
         Policy.State state=s.state();
         boolean ok=state==Policy.State.OK;
         String unknown="未确认";
-        text(root,"ASSISTKEEP     /     1.1.1",12,GREEN,true,0).setLetterSpacing(.11f);
+        text(root,"ASSISTKEEP     /     1.1.2",12,GREEN,true,0).setLetterSpacing(.11f);
         text(root,"长按电源键",28,INK,true,7);
         LinearLayout summary=box(ok?0xffd9f3e8:0xffffeed5,18,18);
         text(summary,Guard.label(state),21,ok?GREEN:AMBER,true,0);
@@ -131,12 +131,12 @@ public final class StatusActivity extends Activity {
             diagnostics(s,card);
             return;
         }
-        row(card,"YOYO 智能体",s.disabled?"已停用":s.unknown||!s.systemYoyo?unknown:"未由用户停用",s.disabled);
         row(card,"默认数字助理",s.verified?s.label:unknown,s.verified);
-        boolean matched=s.verified && s.target.equals(s.voice);
-        row(card,"语音服务配置",matched?s.label:s.voice!=null && s.voice.startsWith(Policy.YO+"/")?"YOYO":unknown,matched);
         boolean hot="5".equals(s.power)&&"none".equals(s.key);
         row(card,"电源键长按",hot?"默认助理":unknown,hot);
+        boolean matched=s.verified && s.target.equals(s.voice);
+        row(card,"语音服务",matched?"与选择一致":s.voice!=null && s.voice.startsWith(Policy.YO+"/")?"YOYO":unknown,matched);
+        row(card,"YOYO 智能体",s.disabled?"已停用":s.unknown||!s.systemYoyo?unknown:"未由用户停用",s.disabled);
         row(card,"异常通知",Guard.alerts(this)?"已允许":"未允许",Guard.alerts(this));
         SharedPreferences prefs=Guard.prefs(this);
         boolean w=s.writable;
@@ -150,8 +150,8 @@ public final class StatusActivity extends Activity {
             Toast.makeText(this,value?"已开启设置修复":"仅检查并提醒",Toast.LENGTH_SHORT).show();
         });
         setup.addView(toggle,new LinearLayout.LayoutParams(-1,-2));
-        text(setup,w?"开机和本工具更新后检查。仅当 YOYO 已停用、当前助理服务通过校验且配置兼容时，才恢复按键和语音服务设置。":"当前仅检查。写入设置需通过 ADB 单独授权。",14,GREY,false,4);
-        text(setup,"本工具不能自行停用其他应用。关闭上方开关不会撤销 ADB 授权。",13,GREY,false,7);
+        text(setup,w?"开启后，开机或面板更新时会检查并尝试恢复长按设置。":"目前只检查设置。如需自动修复，请先通过 ADB 授权。",14,GREY,false,4);
+        if (w) text(setup,"面板无法停用其他应用。关闭开关后，ADB 授予的权限仍会保留。",13,GREY,false,7);
         if(prefs.contains("when")){
             String last=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(new Date(prefs.getLong("when",0)));
             text(root,last+"   "+prefs.getString("last",""),12,GREY,false,12);
@@ -161,7 +161,7 @@ public final class StatusActivity extends Activity {
             render();
             Toast.makeText(this,Guard.label(result.state()),Toast.LENGTH_SHORT).show();
         });
-        if(state==Policy.State.SELECT) action("选择系统数字助理",false,v->chooseAssistant());
+        action("选择系统数字助理",false,v->chooseAssistant());
         if(!Guard.alerts(this)) action("管理异常通知",false,v->launch(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())));
         action("应用信息与卸载",false,v->details());

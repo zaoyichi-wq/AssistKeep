@@ -101,8 +101,20 @@ class BrandTests(unittest.TestCase):
             self.assertFalse(p.report())
             output.assert_any_call("系统长按策略　语音入口")
             output.assert_any_call("厂商快捷动作　Google 搜索")
+            self.assertNotIn("--apply",str(output.call_args_list))
         self.assertEqual(p.probe().summary()["shortcut"],"google-search")
         self.assertEqual(p.writes,[])
+
+    def test_trial_suggestion_only_on_eligible_devices(self):
+        for maker in ("Xiaomi","OPPO","vivo"):
+            p=Android(maker,"4")
+            for menu in (True,False):
+                p.menu=menu
+                with patch("builtins.print") as output:
+                    self.assertFalse(p.report())
+                    self.assertEqual("try-power --apply --backup" in str(output.call_args_list),menu)
+                    self.assertNotIn("repair --apply",str(output.call_args_list))
+            self.assertFalse(p.writes)
 
     def test_service_changes_and_missing_choice(self):
         p=Android("vivo")

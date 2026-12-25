@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="404" viewBox="0 0 960 404" role="img" aria-labelledby="title desc">
   <title id="title">如何打开长按助理检查</title>
-  <desc id="desc">操作示意。在控制中心编辑快捷开关，添加长按助理检查。点击后能在荣耀手机上看到配置、YOYO 状态和默认数字助理。</desc>
+  <desc id="desc">在控制中心添加长按助理检查。点开面板即可查看默认数字助理和电源键的长按设置。</desc>
   <rect width="960" height="404" rx="26" fill="#EDF5F2"/>
   <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',Arial,sans-serif" fill="#123934">
     <g font-size="30" font-weight="bold">
@@ -45,9 +45,9 @@
       <path d="M44 108l6 6 11-13" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
       <text x="83" y="118" font-size="28" font-weight="bold" fill="#005D50">配置正常</text>
       <g font-size="25">
-        <text x="28" y="186">YOYO 智能体</text><text x="374" y="186" text-anchor="end" fill="#00695B" font-weight="bold">已停用</text>
+        <text x="28" y="186">默认数字助理</text><text x="374" y="186" text-anchor="end" fill="#00695B" font-weight="bold" font-family="Arial,Helvetica,sans-serif">ChatGPT</text>
         <path d="M28 207h346" stroke="#DBE5E2" stroke-width="2"/>
-        <text x="28" y="248">默认数字助理</text><text x="374" y="248" text-anchor="end" fill="#00695B" font-weight="bold" font-family="Arial,Helvetica,sans-serif">ChatGPT</text>
+        <text x="28" y="248">电源键长按</text><text x="374" y="248" text-anchor="end" fill="#00695B" font-weight="bold">默认助理</text>
       </g>
     </g>
   </g>

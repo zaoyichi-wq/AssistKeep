@@ -62,7 +62,7 @@ adb shell pm revoke --user 0 dev.assistkeep.guard android.permission.WRITE_SECUR
 
 **安装后桌面找不到。** 这是预期行为。可以在控制中心添加快捷开关，或在电脑上运行 `python3 tools/assistkeep.py panel`。[看图打开面板](Panel.md)。
 
-**更新后又打开 YOYO。** 先用 `check` 复查。若仍是支持的机型及版本，确认愿意停用后按[首页步骤](../README.md)处理。Android 主版本已变化时先核对兼容性。
+**更新后又打开 YOYO。** 先用 `check` 复查。确认愿意停用后按[电脑端提示](Start.md)处理。
 
 **荣耀重启后没有通知。** 打开面板看上次检查时间，确认允许自启动、通知和后台运行。没有通知无法证明检查已执行。
 

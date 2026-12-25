@@ -1,62 +1,46 @@
 ![AssistKeep · 长按电源键，唤起你选的助理](docs/images/assistkeep.svg)
 
-[**下载电脑工具**](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.1.1/AssistKeep-v1.1.1-source.zip)　·　[手机 APK（可选）](https://github.com/zaoyichi-wq/AssistKeep/releases/download/v1.1.1/AssistKeep-v1.1.1.apk)　·　[恢复原设置](docs/Recovery.md)　·　[English](docs/English.md)
+**明明选了 ChatGPT，为什么长按电源键又打开了手机自带的助手？**
 
-在系统里选了 ChatGPT，长按电源键却还是 YOYO？AssistKeep 能检查原因，让支持的荣耀手机按你的选择唤起助理。以后想换成 Claude 等兼容应用，直接在系统设置里切换。
+刚设置完，第一次长按还好好的。锁屏再解锁，原厂助手又回来了。有些手机会把语音服务改回去，有些则给电源键单独绑了一个助手。
 
-**第一次修复需要电脑。** 不用 Root，改好后可以断开电脑。只装 APK 无法停用 YOYO。
+AssistKeep 让长按电源键跟随 Android 自带的「默认数字助理」设置。以后想从 ChatGPT 换到 Claude，直接在系统里改就行。无需 Root，配好后可以断开电脑。
 
-## 我的手机能用吗？
+[**下载 APK**](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.apk)　·　[**下载源码和电脑工具**](https://github.com/zaoyichi-wq/AssistKeep/releases/latest/download/AssistKeep.zip)　·　[所有版本](https://github.com/zaoyichi-wq/AssistKeep/releases)　·　[English](docs/English.md)
 
-| 手机 | 可以做什么 |
-| --- | --- |
-| 国行荣耀 Magic8 Pro，BKQ-AN10，MagicOS 11 / Android 17 | 已在真机验证长按和息屏解锁。按下方步骤操作 |
-| 小米、Redmi、POCO、OPPO、vivo、iQOO | [实验性检查与试用](docs/Brands.md)。尚未真机验证，不停用原厂助手 |
-| 华为、其他型号或系统 | 暂不支持修复 |
+**支持品牌**　荣耀、小米、Redmi、POCO、OPPO、vivo、iQOO。可用功能随系统版本而异。
 
-## 第一步　在手机里选好助理
+## 怎么用
 
-打开系统「设置」，搜索 **数字助理**，选择你想用的应用。下图是操作示意，实际列表取决于手机和已安装的应用。
+**先选助理。** 在手机设置里搜「数字助理」，选中你常用的应用。长按电源键试一下，锁屏解锁后再试一次。
 
-![搜索数字助理，点开默认数字助理，在列表中选中想用的应用](docs/images/choose.svg)
+![在设置里搜索数字助理，打开默认数字助理并选择应用](docs/images/choose.svg)
 
-解锁后长按电源键，看到浮层就松手。收起浮层，息屏再解锁，等 15 秒再试一次。**两次都正常就不用继续了。**
+**长按还是打开原厂助手？** 下载上面的 ZIP，用数据线或无线调试[连接电脑](docs/Start.md)。电脑工具会检查按键指向哪里，再给出这台手机能用的操作。
 
-## 第二步　用电脑检查
+**平时在手机上查看。** 装好 APK 后，下拉控制中心，点「编辑」，添加「长按助理检查」。它没有桌面图标。只装 APK 可以看状态，首次调整按键需要电脑。
 
-下载上方的电脑工具 ZIP 并解压。需要 Python 3.9 或更高版本，以及 Android 调试工具 ADB。第一次用请看 [用数据线或无线调试连接手机](docs/Start.md)。
+![在控制中心添加长按助理检查，点开查看默认助理和长按设置](docs/images/panel.svg)
 
-在解压后的文件夹里打开终端，运行下面这行。它只检查，不改手机。Windows 可把 `python3` 换成 `py`。
+## 从源码运行
+
+解压 `AssistKeep.zip`，准备好 Python 3.9+ 和 ADB，在解压后的项目目录运行下面这行。Windows 可把 `python3` 换成 `py`。
 
 ```sh
 python3 tools/assistkeep.py check
 ```
 
-- **配置与系统绑定一致**　再试两次实体键，正常就不用改。
-- **请先选择助理**　回到手机设置检查选择。工具不会替你指定应用。
-- **显示原值和修复提示**　记下这一行，再看第三步。
-- **小米、OPPO、vivo 系列**　转到[对应品牌的步骤](docs/Brands.md)，跳过下方荣耀命令。
+这一步只读取设置。需要调整时，按终端提示[继续操作](docs/Start.md)。想改回去，可以看[恢复方法](docs/Recovery.md)。
 
-## 第三步　修复长按（仅荣耀 Magic8 Pro）
+## 自己编译 APK
 
-确认已记下[恢复原设置](docs/Recovery.md)需要的原值、选好兼容助理，并知道怎样打开关机菜单，再执行下面这行。
-
-> **这会先停用主用户的 YOYO。** 应用和数据会保留，但 YOYO 语音、部分 AI 键和翻译功能可能不可用。即使后面的按键修复失败，YOYO 也可能已停用。
+只用电脑工具可以跳过编译。在 macOS 或 Linux 上装好 JDK 17、Android SDK Platform 36 和 Build-Tools 36.0.0，把第一行路径换成本机的 SDK 目录。
 
 ```sh
-python3 tools/assistkeep.py repair --apply
+export ANDROID_SDK_ROOT=/path/to/Android/sdk
+./tools/build.sh
 ```
 
-再按第一步的方法试两次。确认成功后可以关闭调试。普通重启后原设置通常会保留，系统升级后建议再检查一次。
+未签名的 APK 在 `build/AssistKeep-unsigned.apk`。要装到手机上，先[签名](docs/Release.md)，或直接下载上面的正式版。
 
-## 装了 APK，在哪里打开？
-
-它没有桌面启动图标。下拉控制中心，点「编辑」，添加 **长按助理检查**，以后点这个开关就能查看状态。下图以荣耀为例。
-
-![在控制中心添加长按助理检查，点击后查看 YOYO 和默认数字助理的状态](docs/images/panel.svg)
-
-找不到开关，或想在荣耀上开启升级提醒？看[手机面板使用说明](docs/Panel.md)。系统升级如果重新启用了 YOYO，仍需要电脑处理。
-
-[常见问题与撤销](docs/Recovery.md) · [兼容性记录](docs/Compatibility.md) · [权限和隐私](SECURITY.md) · [反馈机型](https://github.com/zaoyichi-wq/AssistKeep/issues/new?template=compatibility.yml) · [构建和测试](docs/Release.md) · [MIT 许可](LICENSE)
-
-独立开源项目，与手机厂商及助理提供商无隶属关系。
+[手机面板](docs/Panel.md) · [兼容性](docs/Compatibility.md) · [权限说明](SECURITY.md) · [反馈问题](https://github.com/zaoyichi-wq/AssistKeep/issues) · [MIT 许可](LICENSE)
